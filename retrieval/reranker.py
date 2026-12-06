@@ -20,12 +20,15 @@ class CrossEncoderReranker:
         model_name: str = RERANKER_MODEL,
         batch_size: int = RERANKER_BATCH_SIZE,
         device: str | None = None,
+        model: object | None = None,
     ) -> None:
-        from sentence_transformers import CrossEncoder
-
         self.model_name = model_name
         self.batch_size = batch_size
-        self.model = CrossEncoder(model_name, device=device)
+        if model is None:
+            from sentence_transformers import CrossEncoder
+
+            model = CrossEncoder(model_name, device=device)
+        self.model = model
 
     def score(self, query: str, texts: list[str]) -> list[float]:
         if not texts:

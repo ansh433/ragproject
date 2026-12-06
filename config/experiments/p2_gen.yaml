@@ -1,0 +1,12 @@
+step: P2-GEN
+description: Generation prompt, context size, model and temperature (not wired yet).
+base: P1-RERANK
+stage: generation
+primary_metric: answer_correctness
+set:
+  generate.enabled: true
+sweep:
+  generate.prompt_version: [V3]
+  generate.context_chunks: [5]
+  generate.model: [gemini-2.5-flash]
+  generate.temperature: [0.0]

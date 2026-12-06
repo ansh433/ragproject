@@ -1,0 +1,13 @@
+step: P1-CHUNK
+description: Chunking strategy, size (characters), overlap and contextual prefix.
+base: P1-PARSE
+stage: retrieval
+primary_metric: evidence_recall@5
+sweep:
+  chunk.strategy: [recursive, page, section]
+  chunk.size: [1600, 500, 800]
+  chunk.overlap_ratio: [0.10]
+  chunk.prefix: [none, filing]
+applies_when:
+  chunk.size: {chunk.strategy: [recursive]}
+  chunk.overlap_ratio: {chunk.strategy: [recursive]}

@@ -27,14 +27,17 @@ class SentenceTransformerEmbeddingClient:
         normalize_embeddings: bool = EMBEDDING_NORMALIZE,
         query_instruction: str = EMBEDDING_QUERY_INSTRUCTION,
         device: str | None = None,
+        model: object | None = None,
     ) -> None:
-        from sentence_transformers import SentenceTransformer
-
         self.model_name = model_name
         self.batch_size = batch_size
         self.normalize_embeddings = normalize_embeddings
         self.query_instruction = query_instruction
-        self.model = SentenceTransformer(model_name, device=device)
+        if model is None:
+            from sentence_transformers import SentenceTransformer
+
+            model = SentenceTransformer(model_name, device=device)
+        self.model = model
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         if not texts:

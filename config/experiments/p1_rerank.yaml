@@ -1,0 +1,11 @@
+step: P1-RERANK
+description: Cross-encoder reranking and how many chunks reach generation.
+base: P1-RETR
+stage: retrieval
+primary_metric: context_precision@final
+guard: {metric: evidence_recall@final, max_drop: 0.03}
+sweep:
+  rerank.model: [null, BAAI/bge-reranker-base]
+  rerank.top_n: [5, 8]
+applies_when:
+  rerank.top_n: {rerank.model: {not_in: [null]}}

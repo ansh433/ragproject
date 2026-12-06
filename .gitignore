@@ -14,3 +14,14 @@ data/processed/*
 !data/processed/.gitkeep
 data/indexes/*
 !data/indexes/.gitkeep
+
+# FinanceBench clone (CC BY-NC 4.0; PDFs are not redistributed here)
+data/external/
+*.pdf
+
+# experiment outputs: only the leaderboard and reports are committed
+runs/*/
+!runs/leaderboard.csv
+!runs/REPORT.md
+!runs/decisions.md
+data/judge_cache/

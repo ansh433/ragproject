@@ -27,11 +27,12 @@ class ChromaVectorStore:
         index_dir: str | Path = CHROMA_INDEX_DIR,
         embedding_client: EmbeddingClient | None = None,
         distance_metric: str = CHROMA_DISTANCE_METRIC,
+        client: object | None = None,
     ) -> None:
         self.index_dir = Path(index_dir)
         self.embedding_client = embedding_client or SentenceTransformerEmbeddingClient()
         self.distance_metric = distance_metric
-        self.client = PersistentClient(
+        self.client = client or PersistentClient(
             path=str(self.index_dir),
             settings=Settings(anonymized_telemetry=False),
         )
@@ -69,7 +70,7 @@ class ChromaVectorStore:
         result = collection.query(
             query_embeddings=[query_embedding],
             n_results=top_k,
-            where=where,
+            where=to_chroma_where(where),
             include=["documents", "metadatas", "distances"],
         )
 
@@ -148,6 +149,15 @@ class ChromaVectorStore:
             chunk_index=int(public_metadata["chunk_index"]),
             metadata=public_metadata,
         )
+
+
+def to_chroma_where(where: WhereFilter | None) -> dict | None:
+    """Chroma accepts one key per where-clause; combine several with $and."""
+    if not where:
+        return None
+    if len(where) == 1 or any(key.startswith("$") for key in where):
+        return dict(where)
+    return {"$and": [{key: value} for key, value in where.items()]}
 
 
 def _cosine_distance_to_score(distance: float) -> float:

@@ -1,0 +1,8 @@
+step: P1-PARSE
+description: PDF parser and table rendering.
+base: BASELINE
+stage: retrieval
+primary_metric: evidence_recall@5
+sweep:
+  parse.parser: [pdfplumber]
+  parse.tables: [inline, markdown]

@@ -1,0 +1,6 @@
+step: BASELINE
+description: Today's settings.py values; PDFs parsed with pypdf; hybrid (k=10) -> bge-reranker-base top 5.
+base: baseline
+stage: retrieval
+primary_metric: evidence_recall@5
+sweep: {}
