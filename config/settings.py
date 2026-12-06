@@ -1,0 +1,48 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+DATA_DIR = BASE_DIR / "data"
+RAW_DATA_DIR = DATA_DIR / "raw"
+PROCESSED_DATA_DIR = DATA_DIR / "processed"
+INDEX_DIR = DATA_DIR / "indexes"
+CHROMA_INDEX_DIR = INDEX_DIR / "chroma"
+
+DEFAULT_COLLECTION_NAME = "default"
+
+HASH_ALGORITHM = "sha256"
+
+CHUNK_SIZE = 800
+CHUNK_OVERLAP = 120
+
+EMBEDDING_MODEL = "BAAI/bge-large-en-v1.5"
+EMBEDDING_QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
+EMBEDDING_BATCH_SIZE = 64
+EMBEDDING_NORMALIZE = True
+
+CHROMA_DISTANCE_METRIC = "cosine"
+
+VECTOR_TOP_K = 10
+BM25_TOP_K = 10
+HYBRID_TOP_K = 10
+RRF_K = 60
+RERANK_TOP_K = 5
+RERANKER_MODEL = "BAAI/bge-reranker-base"
+RERANKER_BATCH_SIZE = 16
+FINAL_TOP_K = 5
+
+CONFIDENCE_THRESHOLD = 0.65
+CONFIDENCE_MIN_CANDIDATES = 2
+CONFIDENCE_MIN_DOCUMENTS = 1
+CONFIDENCE_TOP_SCORE_WEIGHT = 0.6
+CONFIDENCE_CANDIDATE_COVERAGE_WEIGHT = 0.25
+CONFIDENCE_DOCUMENT_COVERAGE_WEIGHT = 0.15
+CONFIDENCE_RRF_SIGNALS = 2
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.0"))
