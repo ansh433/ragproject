@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -22,18 +23,42 @@ Where = dict[str, MetadataValue] | None
 # ------------------------------------------------------------ model memo
 
 
+def runtime_info() -> dict[str, object]:
+    """Device and precision the models run with (logged in env.json).
+
+    On a CUDA GPU the models run in fp16 unless RAG_FP16=0. Precision is a
+    runtime setting, not part of RAGConfig: it changes scores only in the last
+    digits and must not change config hashes across machines.
+    """
+    try:
+        import torch
+
+        cuda = torch.cuda.is_available()
+        name = torch.cuda.get_device_name(0) if cuda else None
+    except ImportError:  # pragma: no cover
+        cuda, name = False, None
+    fp16 = cuda and os.environ.get("RAG_FP16", "1") != "0"
+    return {"device": "cuda" if cuda else "cpu", "gpu": name, "fp16": fp16}
+
+
 @lru_cache(maxsize=4)
 def load_sentence_transformer(model_name: str):
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(model_name)
+    model = SentenceTransformer(model_name)
+    if runtime_info()["fp16"]:
+        model = model.half()
+    return model
 
 
 @lru_cache(maxsize=2)
 def load_cross_encoder(model_name: str):
     from sentence_transformers import CrossEncoder
 
-    return CrossEncoder(model_name)
+    model = CrossEncoder(model_name)
+    if runtime_info()["fp16"]:
+        model.model.half()
+    return model
 
 
 @lru_cache(maxsize=2)

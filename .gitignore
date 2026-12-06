@@ -25,3 +25,7 @@ runs/*/
 !runs/REPORT.md
 !runs/decisions.md
 data/judge_cache/
+
+# Kaggle driver downloads
+runs/kaggle_logs/
+runs/index_meta/

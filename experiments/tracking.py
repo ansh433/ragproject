@@ -140,9 +140,18 @@ def collect_env(*, split: str, seed: int, dataset_commit: str, extra: dict[str, 
             versions[package] = metadata.version(package)
         except metadata.PackageNotFoundError:
             versions[package] = None
+    from experiments.factory import runtime_info
+
+    git_sha = _git("rev-parse", "HEAD")
+    git_dirty: bool | str = bool(_git("status", "--porcelain", "--untracked-files=no"))
+    if git_sha == "unknown" and (BASE_DIR / "GIT_SHA").exists():
+        # code shipped without .git (e.g. to Kaggle): sha written by git archive packaging
+        git_sha = (BASE_DIR / "GIT_SHA").read_text().strip()
+        git_dirty = False
     return {
-        "git_sha": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        "git_sha": git_sha,
+        "git_dirty": git_dirty,
+        "runtime": runtime_info(),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "packages": versions,

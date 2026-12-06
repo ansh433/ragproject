@@ -18,6 +18,21 @@ EMBED_CHUNKS_PER_SEC_AT_800 = {
     "BAAI/bge-large-en-v1.5": 5.2,
 }
 RERANK_PAIRS_PER_SEC_AT_800 = {"BAAI/bge-reranker-base": 15.0}
+
+# GPU (T4, fp16): NOT measured yet - rough figures until a Kaggle run logs real
+# throughput (the index build log prints chunks/s).
+GPU_EMBED_CHUNKS_PER_SEC_AT_800 = {
+    "BAAI/bge-small-en-v1.5": 1200.0,
+    "BAAI/bge-base-en-v1.5": 450.0,
+    "BAAI/bge-large-en-v1.5": 150.0,
+}
+GPU_RERANK_PAIRS_PER_SEC_AT_800 = {"BAAI/bge-reranker-base": 400.0}
+
+
+def _on_gpu() -> bool:
+    from experiments.factory import runtime_info
+
+    return runtime_info()["device"] == "cuda"
 PARSE_SEC_PER_PAGE = {"pypdf": 0.032, "pdfplumber": 0.117}
 PARSE_WORKERS = 4
 MAX_EMBED_CHARS = 2000  # ~512 tokens: bge truncates beyond this
@@ -57,7 +72,8 @@ def estimate_chunks(config: RAGConfig, corpus: CorpusStats) -> tuple[int, float]
 
 
 def embed_seconds(config: RAGConfig, n_chunks: int, mean_chars: float) -> float:
-    rate = EMBED_CHUNKS_PER_SEC_AT_800.get(config.embed.model)
+    table = GPU_EMBED_CHUNKS_PER_SEC_AT_800 if _on_gpu() else EMBED_CHUNKS_PER_SEC_AT_800
+    rate = table.get(config.embed.model)
     if rate is None:
         return float("nan")
     cost_factor = min(mean_chars, MAX_EMBED_CHARS) / 800
@@ -71,7 +87,8 @@ def parse_seconds(parser: str, pages: int) -> float:
 def rerank_seconds_per_query(config: RAGConfig, mean_chars: float) -> float:
     if not config.rerank.model:
         return 0.0
-    rate = RERANK_PAIRS_PER_SEC_AT_800.get(config.rerank.model, 15.0)
+    table = GPU_RERANK_PAIRS_PER_SEC_AT_800 if _on_gpu() else RERANK_PAIRS_PER_SEC_AT_800
+    rate = table.get(config.rerank.model, 15.0)
     return config.retrieve.candidates_k * min(mean_chars, MAX_EMBED_CHARS) / 800 / rate
 
 
