@@ -28,7 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 KERNEL_TEMPLATE = PROJECT_ROOT / "kaggle" / "step_kernel.py"
 CODE_DATASET = "ragproject-code"
 FINANCEBENCH_COMMIT = "cc39aeb4afdf33909ee1412188bf89035950c2eb"
-ACCELERATOR = "NvidiaTeslaT4"
+ACCELERATOR = os.environ.get("KAGGLE_ACCELERATOR", "NvidiaTeslaT4")  # e.g. NvidiaTeslaP100 when the T4 queue is stuck
 KAGGLE_CMD = os.environ.get("KAGGLE_CMD", "uvx --from kaggle --with six kaggle").split()
 
 
