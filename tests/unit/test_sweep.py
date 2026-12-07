@@ -35,10 +35,10 @@ def test_applies_when_drops_inapplicable_values_and_dedupes() -> None:
     assert {p.config.rerank.top_n for p in points if p.config.rerank.model} == {5, 8}
 
 
-def test_chunk_sweep_has_ten_configs_and_size_only_for_recursive() -> None:
+def test_chunk_sweep_has_four_configs_and_size_only_for_recursive() -> None:
     spec = ExperimentSpec.load(SPECS_DIR / "p1_chunk.yaml")
     points = expand(spec, RAGConfig())
-    assert len(points) == 10
+    assert len(points) == 4
     for point in points:
         if point.config.chunk.strategy != "recursive":
             assert "chunk.size" not in point.overrides
@@ -73,10 +73,10 @@ def test_repo_plan_sizes_match_the_plan() -> None:
     specs = load_specs()
     sizes = {step: len(expand(spec, resolve_base(spec, specs=specs)[0])) for step, spec in specs.items()}
     assert sizes == {
-        "BASELINE": 1, "P1-PARSE": 2, "P1-CHUNK": 10, "P1-EMBED": 2,
+        "BASELINE": 1, "P1-PARSE": 2, "P1-CHUNK": 4, "P1-EMBED": 2,
         "P1-RETR": 18, "P1-RERANK": 3, "P2-GEN": 1,
     }
-    assert sum(sizes.values()) == 37
+    assert sum(sizes.values()) == 31
 
 
 def test_resolve_base_is_provisional_until_winner_saved(tmp_path: Path) -> None:

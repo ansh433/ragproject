@@ -1,13 +1,10 @@
 step: P1-CHUNK
-description: Chunking strategy, size (characters), overlap and contextual prefix.
-base: P1-PARSE
+description: Chunking strategy and size (characters), tested with the P1-RETR winner (scoped search). Trimmed to 4 settings.
+base: P1-RETR
 stage: retrieval
 primary_metric: evidence_recall@5
 sweep:
   chunk.strategy: [recursive, page, section]
-  chunk.size: [1600, 500, 800]
-  chunk.overlap_ratio: [0.10]
-  chunk.prefix: [none, filing]
+  chunk.size: [1600, 800]
 applies_when:
   chunk.size: {chunk.strategy: [recursive]}
-  chunk.overlap_ratio: {chunk.strategy: [recursive]}

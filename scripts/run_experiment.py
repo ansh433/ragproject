@@ -44,7 +44,7 @@ from experiments.sweep import (  # noqa: E402
 from experiments.tracking import RunLogger, collect_env  # noqa: E402
 
 LLM_CALL_LIMIT = 3000
-STEP_ORDER = ["BASELINE", "P1-PARSE", "P1-CHUNK", "P1-EMBED", "P1-RETR", "P1-RERANK", "P2-GEN"]
+STEP_ORDER = ["BASELINE", "P1-PARSE", "P1-RETR", "P1-CHUNK", "P1-RERANK", "P2-GEN"]  # P1-EMBED is optional (speed only)
 
 
 def resolve_spec_path(value: str) -> Path:

@@ -1,6 +1,6 @@
 step: P1-RETR
-description: Retrieval mode, candidate depth and search scope (company + year parsed from the question text).
-base: P1-EMBED
+description: Retrieval mode, candidate depth and search scope (company + year parsed from the question text). Runs right after P1-PARSE because scoping is the biggest expected lever.
+base: P1-PARSE
 stage: retrieval
 primary_metric: evidence_recall@5
 sweep:

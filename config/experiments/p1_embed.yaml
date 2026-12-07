@@ -1,5 +1,5 @@
 step: P1-EMBED
-description: Embedding model (the inherited winner uses bge-large) with the bge query instruction on.
+description: Optional, off the main path (speed only). Embedding model (the inherited winner uses bge-large) with the bge query instruction on.
 base: P1-CHUNK
 stage: retrieval
 primary_metric: evidence_recall@5

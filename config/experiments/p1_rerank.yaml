@@ -1,6 +1,6 @@
 step: P1-RERANK
 description: Cross-encoder reranking and how many chunks reach generation.
-base: P1-RETR
+base: P1-CHUNK
 stage: retrieval
 primary_metric: context_precision@final
 guard: {metric: evidence_recall@final, max_drop: 0.03}
