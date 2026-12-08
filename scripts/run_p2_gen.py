@@ -165,7 +165,7 @@ def post(url: str, body: dict, headers: dict, timeout: int = 180) -> tuple[int, 
 
 
 def resolve_gemini_model() -> str:
-    """Newest stable Flash-Lite model that supports generateContent for this key."""
+    """Newest stable text Flash-Lite model that supports generateContent for this key."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise SystemExit("GEMINI_API_KEY is not set")
@@ -178,7 +178,8 @@ def resolve_gemini_model() -> str:
             data = json.loads(response.read())
         for model in data.get("models", []):
             name = model.get("name", "").removeprefix("models/")
-            if "generateContent" in model.get("supportedGenerationMethods", []) and "flash-lite" in name:
+            if ("generateContent" in model.get("supportedGenerationMethods", []) and "flash-lite" in name
+                    and not re.search(r"tts|image|audio|live|native|embed|vision|thinking", name)):
                 names.append(name)
         page = data.get("nextPageToken", "")
         if not page:
