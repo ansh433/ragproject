@@ -1,0 +1,116 @@
+{
+  "step": "P1-PARSE",
+  "config_hash": "3670ff411819",
+  "leaderboard_row": {
+    "step": "P1-PARSE",
+    "split": "dev",
+    "config_hash": "3670ff411819",
+    "index_key": "92ddead11773",
+    "run_id": "20261207T004141Z_3670ff41",
+    "finished_at": "2026-12-07T00:45:15",
+    "label": "parse.parser=pdfplumber, parse.tables=inline",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.2067",
+    "primary_ci_low": "0.1200",
+    "primary_ci_high": "0.3000",
+    "chunks": "252120",
+    "context_precision@final": "0.0560",
+    "evidence_recall@1": "0.1267",
+    "evidence_recall@10": "0.2556",
+    "evidence_recall@20": "0.2556",
+    "evidence_recall@3": "0.1667",
+    "evidence_recall@5": "0.2067",
+    "evidence_recall@final": "0.2067",
+    "latency_p50_ms": "2945.0911",
+    "latency_p95_ms": "4124.9182",
+    "mrr": "0.1692",
+    "ndcg@10": "0.1847",
+    "page_hit@1": "0.1333",
+    "page_hit@10": "0.2667",
+    "page_hit@20": "0.2667",
+    "page_hit@3": "0.1733",
+    "page_hit@5": "0.2133"
+  },
+  "runner_up": {
+    "step": "P1-PARSE",
+    "split": "dev",
+    "config_hash": "a133a768e2bc",
+    "index_key": "5b0b7e878f7d",
+    "run_id": "20261207T034620Z_a133a768",
+    "finished_at": "2026-12-07T03:50:03",
+    "label": "parse.parser=pdfplumber, parse.tables=markdown",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.1800",
+    "primary_ci_low": "0.1000",
+    "primary_ci_high": "0.2667",
+    "chunks": "261591",
+    "context_precision@final": "0.0453",
+    "evidence_recall@1": "0.0667",
+    "evidence_recall@10": "0.2289",
+    "evidence_recall@20": "0.2289",
+    "evidence_recall@3": "0.1467",
+    "evidence_recall@5": "0.1800",
+    "evidence_recall@final": "0.1800",
+    "latency_p50_ms": "2914.1778",
+    "latency_p95_ms": "4961.2036",
+    "mrr": "0.1211",
+    "ndcg@10": "0.1452",
+    "page_hit@1": "0.0667",
+    "page_hit@10": "0.2400",
+    "page_hit@20": "0.2400",
+    "page_hit@3": "0.1467",
+    "page_hit@5": "0.1867"
+  },
+  "tied_with_leader": [
+    "3670ff411819",
+    "a133a768e2bc"
+  ],
+  "rejected_by_guard": [],
+  "edge_warnings": [],
+  "config": {
+    "parse": {
+      "parser": "pdfplumber",
+      "tables": "inline"
+    },
+    "chunk": {
+      "strategy": "recursive",
+      "size": 800,
+      "overlap_ratio": 0.15,
+      "prefix": "title"
+    },
+    "embed": {
+      "model": "BAAI/bge-large-en-v1.5",
+      "query_instruction": true,
+      "batch_size": 64,
+      "normalize": true
+    },
+    "retrieve": {
+      "mode": "hybrid",
+      "candidates_k": 10,
+      "rrf_k": 60
+    },
+    "query": {
+      "scope": "all"
+    },
+    "rerank": {
+      "model": "BAAI/bge-reranker-base",
+      "top_n": 5,
+      "batch_size": 16
+    },
+    "generate": {
+      "enabled": false,
+      "prompt_version": "V1",
+      "context_chunks": 5,
+      "model": "gemini-2.5-flash",
+      "temperature": 0.0,
+      "confidence_threshold": 0.65
+    },
+    "judge": {
+      "model": "gemini-2.5-pro",
+      "prompt_version": "J1",
+      "temperature": 0.0
+    }
+  }
+}

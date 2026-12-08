@@ -1,0 +1,121 @@
+{
+  "step": "P1-RETR",
+  "config_hash": "532fce3065bb",
+  "leaderboard_row": {
+    "step": "P1-RETR",
+    "split": "dev",
+    "config_hash": "532fce3065bb",
+    "index_key": "92ddead11773",
+    "run_id": "20261207T124806Z_532fce30",
+    "finished_at": "2026-12-07T12:48:31",
+    "label": "retrieve.mode=vector, retrieve.candidates_k=10, query.scope=company_year",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.4689",
+    "primary_ci_low": "0.3578",
+    "primary_ci_high": "0.5711",
+    "chunks": "252120",
+    "context_precision@final": "0.1680",
+    "evidence_recall@1": "0.2200",
+    "evidence_recall@10": "0.5800",
+    "evidence_recall@20": "0.5800",
+    "evidence_recall@3": "0.3444",
+    "evidence_recall@5": "0.4689",
+    "evidence_recall@final": "0.4689",
+    "latency_p50_ms": "249.9680",
+    "latency_p95_ms": "291.1361",
+    "mrr": "0.3399",
+    "ndcg@10": "0.3817",
+    "page_hit@1": "0.2400",
+    "page_hit@10": "0.6133",
+    "page_hit@20": "0.6133",
+    "page_hit@3": "0.3867",
+    "page_hit@5": "0.5200"
+  },
+  "runner_up": {
+    "step": "P1-RETR",
+    "split": "dev",
+    "config_hash": "fda83af45a04",
+    "index_key": "92ddead11773",
+    "run_id": "20261207T124605Z_fda83af4",
+    "finished_at": "2026-12-07T12:46:39",
+    "label": "retrieve.mode=vector, retrieve.candidates_k=20, query.scope=company_year",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.4267",
+    "primary_ci_low": "0.3222",
+    "primary_ci_high": "0.5311",
+    "chunks": "252120",
+    "context_precision@final": "0.1493",
+    "evidence_recall@1": "0.1800",
+    "evidence_recall@10": "0.6244",
+    "evidence_recall@20": "0.7267",
+    "evidence_recall@3": "0.2844",
+    "evidence_recall@5": "0.4267",
+    "evidence_recall@final": "0.4267",
+    "latency_p50_ms": "289.6560",
+    "latency_p95_ms": "340.9374",
+    "mrr": "0.3136",
+    "ndcg@10": "0.3674",
+    "page_hit@1": "0.2000",
+    "page_hit@10": "0.6533",
+    "page_hit@20": "0.7333",
+    "page_hit@3": "0.3200",
+    "page_hit@5": "0.4800"
+  },
+  "tied_with_leader": [
+    "532fce3065bb",
+    "fda83af45a04",
+    "859383d2ff48",
+    "7ddb6c86e23f",
+    "13ac952cee76"
+  ],
+  "rejected_by_guard": [],
+  "edge_warnings": [
+    "retrieve.candidates_k=10 is the min of [10, 20, 50]: add one value beyond it and rerun once"
+  ],
+  "config": {
+    "parse": {
+      "parser": "pdfplumber",
+      "tables": "inline"
+    },
+    "chunk": {
+      "strategy": "recursive",
+      "size": 800,
+      "overlap_ratio": 0.15,
+      "prefix": "title"
+    },
+    "embed": {
+      "model": "BAAI/bge-large-en-v1.5",
+      "query_instruction": true,
+      "batch_size": 64,
+      "normalize": true
+    },
+    "retrieve": {
+      "mode": "vector",
+      "candidates_k": 10,
+      "rrf_k": 60
+    },
+    "query": {
+      "scope": "company_year"
+    },
+    "rerank": {
+      "model": "BAAI/bge-reranker-base",
+      "top_n": 5,
+      "batch_size": 16
+    },
+    "generate": {
+      "enabled": false,
+      "prompt_version": "V1",
+      "context_chunks": 5,
+      "model": "gemini-2.5-flash",
+      "temperature": 0.0,
+      "confidence_threshold": 0.65
+    },
+    "judge": {
+      "model": "gemini-2.5-pro",
+      "prompt_version": "J1",
+      "temperature": 0.0
+    }
+  }
+}

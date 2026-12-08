@@ -1,0 +1,120 @@
+{
+  "step": "P1-CHUNK",
+  "config_hash": "8fc0f9e15e10",
+  "leaderboard_row": {
+    "step": "P1-CHUNK",
+    "split": "dev",
+    "config_hash": "8fc0f9e15e10",
+    "index_key": "0489f23cc9a9",
+    "run_id": "20261207T204112Z_8fc0f9e1",
+    "finished_at": "2026-12-07T20:41:42",
+    "label": "chunk.strategy=recursive, chunk.size=1600",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.4578",
+    "primary_ci_low": "0.3511",
+    "primary_ci_high": "0.5689",
+    "chunks": "131623",
+    "context_precision@final": "0.1413",
+    "evidence_recall@1": "0.1867",
+    "evidence_recall@10": "0.5733",
+    "evidence_recall@20": "0.5733",
+    "evidence_recall@3": "0.3178",
+    "evidence_recall@5": "0.4578",
+    "evidence_recall@final": "0.4578",
+    "latency_p50_ms": "226.3951",
+    "latency_p95_ms": "262.7266",
+    "mrr": "0.3248",
+    "ndcg@10": "0.3706",
+    "page_hit@1": "0.2133",
+    "page_hit@10": "0.6000",
+    "page_hit@20": "0.6000",
+    "page_hit@3": "0.3600",
+    "page_hit@5": "0.4933"
+  },
+  "runner_up": {
+    "step": "P1-CHUNK",
+    "split": "dev",
+    "config_hash": "f20e39295344",
+    "index_key": "964676c42900",
+    "run_id": "20261207T221116Z_f20e3929",
+    "finished_at": "2026-12-07T22:12:09",
+    "label": "chunk.strategy=page",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.4911",
+    "primary_ci_low": "0.3800",
+    "primary_ci_high": "0.5933",
+    "chunks": "53486",
+    "context_precision@final": "0.1173",
+    "evidence_recall@1": "0.2267",
+    "evidence_recall@10": "0.6467",
+    "evidence_recall@20": "0.6467",
+    "evidence_recall@3": "0.4178",
+    "evidence_recall@5": "0.4911",
+    "evidence_recall@final": "0.4911",
+    "latency_p50_ms": "349.1308",
+    "latency_p95_ms": "419.5707",
+    "mrr": "0.3818",
+    "ndcg@10": "0.4324",
+    "page_hit@1": "0.2533",
+    "page_hit@10": "0.6933",
+    "page_hit@20": "0.6933",
+    "page_hit@3": "0.4533",
+    "page_hit@5": "0.5333"
+  },
+  "tied_with_leader": [
+    "f20e39295344",
+    "3e7c4360c9ba",
+    "532fce3065bb",
+    "8fc0f9e15e10"
+  ],
+  "rejected_by_guard": [],
+  "edge_warnings": [
+    "chunk.size=1600 is the max of [800, 1600]: add one value beyond it and rerun once"
+  ],
+  "config": {
+    "parse": {
+      "parser": "pdfplumber",
+      "tables": "inline"
+    },
+    "chunk": {
+      "strategy": "recursive",
+      "size": 1600,
+      "overlap_ratio": 0.15,
+      "prefix": "title"
+    },
+    "embed": {
+      "model": "BAAI/bge-large-en-v1.5",
+      "query_instruction": true,
+      "batch_size": 64,
+      "normalize": true
+    },
+    "retrieve": {
+      "mode": "vector",
+      "candidates_k": 10,
+      "rrf_k": 60
+    },
+    "query": {
+      "scope": "company_year"
+    },
+    "rerank": {
+      "model": "BAAI/bge-reranker-base",
+      "top_n": 5,
+      "batch_size": 16
+    },
+    "generate": {
+      "enabled": false,
+      "prompt_version": "V1",
+      "context_chunks": 5,
+      "model": "gemini-2.5-flash",
+      "temperature": 0.0,
+      "confidence_threshold": 0.65
+    },
+    "judge": {
+      "model": "gemini-2.5-pro",
+      "prompt_version": "J1",
+      "temperature": 0.0
+    }
+  }
+}
