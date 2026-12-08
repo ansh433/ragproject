@@ -44,7 +44,9 @@ SETUPS = ["large_top20", "oracle", "no_context", "semantic_top20", "large_top10"
 PROMPT_VERSION = "V3"
 JUDGE_VERSION = "J1"
 
-GEN_MODEL = os.environ.get("P2_GEN_MODEL", "gemini-2.5-flash-lite")
+# Set P2_GEN_MODEL to pin a model; otherwise the newest Flash-Lite model the
+# key can use is looked up at start (Google retires model names over time).
+GEN_MODEL = os.environ.get("P2_GEN_MODEL", "")
 JUDGE_MODEL = os.environ.get("P2_JUDGE_MODEL", "openai/gpt-oss-120b")
 
 # Free-tier limits, kept a little under the published numbers.
@@ -162,6 +164,38 @@ def post(url: str, body: dict, headers: dict, timeout: int = 180) -> tuple[int, 
         return error.code, payload, dict(error.headers or {})
 
 
+def resolve_gemini_model() -> str:
+    """Newest stable Flash-Lite model that supports generateContent for this key."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise SystemExit("GEMINI_API_KEY is not set")
+    names: list[str] = []
+    page = ""
+    for _ in range(10):
+        url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" + (f"&pageToken={page}" if page else "")
+        request = urllib.request.Request(url, headers={"x-goog-api-key": key})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = json.loads(response.read())
+        for model in data.get("models", []):
+            name = model.get("name", "").removeprefix("models/")
+            if "generateContent" in model.get("supportedGenerationMethods", []) and "flash-lite" in name:
+                names.append(name)
+        page = data.get("nextPageToken", "")
+        if not page:
+            break
+    if not names:
+        raise SystemExit("no Flash-Lite model available to this key; set P2_GEN_MODEL")
+
+    def rank(name: str) -> tuple:
+        version = [int(part) for part in re.findall(r"\d+", name.split("flash-lite")[0])]
+        unstable = any(word in name for word in ("preview", "exp", "latest"))
+        return (not unstable, version, -len(name))
+
+    best = max(names, key=rank)
+    log(f"Flash-Lite models for this key: {', '.join(sorted(names))}; using {best}")
+    return best
+
+
 def call_gemini(prompt: str, limiter: Limiter) -> tuple[str, int]:
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
@@ -188,7 +222,7 @@ def call_gemini(prompt: str, limiter: Limiter) -> tuple[str, int]:
             log(f"gemini {status}, retrying in {delay}s")
             time.sleep(delay)
             continue
-        raise RuntimeError(f"gemini {status}: {text[:400]}")
+        raise RuntimeError(f"gemini {status}: {text[:1500]}")
     raise RuntimeError("gemini: too many retries")
 
 
@@ -227,7 +261,7 @@ def call_groq(prompt: str, limiter: Limiter) -> tuple[str, int]:
             log(f"groq {status}, retrying in {delay}s")
             time.sleep(delay)
             continue
-        raise RuntimeError(f"groq {status}: {text[:400]}")
+        raise RuntimeError(f"groq {status}: {text[:1500]}")
     raise RuntimeError("groq: too many retries")
 
 
@@ -369,7 +403,7 @@ def summarize(questions: list[dict]) -> dict:
     gens = {(r["id"], r["setup"]): r for r in read_jsonl(GENERATIONS) if r.get("prompt_version") == PROMPT_VERSION}
     judged = {(r["id"], r["setup"]): r for r in read_jsonl(JUDGEMENTS) if r.get("judge_version") == JUDGE_VERSION}
 
-    summary: dict = {"updated": now(), "generator": GEN_MODEL, "judge": JUDGE_MODEL,
+    summary: dict = {"updated": now(), "generator": GEN_MODEL or "see generations.jsonl", "judge": JUDGE_MODEL,
                      "prompt_version": PROMPT_VERSION, "judge_version": JUDGE_VERSION,
                      "questions": len(questions), "setups": {}}
     for setup in SETUPS:
@@ -414,6 +448,9 @@ def main() -> int:
     args = parser.parse_args()
 
     questions = load_contexts()
+    global GEN_MODEL
+    if not args.summary_only and not GEN_MODEL:
+        GEN_MODEL = resolve_gemini_model()
     deadline = time.monotonic() + args.max_minutes * 60
     if not args.summary_only:
         run_generation(questions, deadline, args.limit)
