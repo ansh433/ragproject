@@ -144,7 +144,25 @@ def select(spec: ExperimentSpec, split: str) -> int:
         reference = prev.get("leaderboard_row")
     base, _ = resolve_base(spec)
     overrides = {point.config.config_hash(): point.overrides for point in expand(spec, base)}
-    selection = select_winner(spec, rows, reference=reference, overrides_by_hash=overrides)
+    try:
+        selection = select_winner(spec, rows, reference=reference, overrides_by_hash=overrides)
+    except ValueError as error:
+        if reference is None or "guard" not in str(error):
+            raise
+        # every config lost too much against the previous winner: carry it forward
+        prev = json.loads(winner_path(spec.base).read_text())
+        path = save_winner(
+            spec.step,
+            RAGConfig.model_validate(prev["config"]),
+            {
+                "leaderboard_row": reference,
+                "kept_previous_winner": spec.base,
+                "rejected_by_guard": [row["config_hash"] for row in rows],
+                "edge_warnings": [],
+            },
+        )
+        print(f"every config failed the guard; kept the {spec.base} winner -> {path}")
+        return 0
     winner_row = selection.winner
     config_path = PROJECT_ROOT / "runs" / spec.step
     run_dir = config_path / winner_row["run_id"]
