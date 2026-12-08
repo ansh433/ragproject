@@ -13,4 +13,5 @@ guard: {metric: evidence_recall@final, max_drop: 0.03}
 set: {retrieve.mode: vector, rerank.top_n: 5, rerank.batch_size: 32}
 sweep:
   retrieve.candidates_k: [50, 200, 3000]
-  rerank.model: [BAAI/bge-reranker-base, BAAI/bge-reranker-large, BAAI/bge-reranker-v2-m3]
+  # null = no reranker: semantic search order as-is, the baseline each reranker must beat
+  rerank.model: [null, BAAI/bge-reranker-base, BAAI/bge-reranker-large, BAAI/bge-reranker-v2-m3]
