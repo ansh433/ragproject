@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from statistics import mean
 from typing import Any, Iterable
 
-RECALL_KS = (1, 3, 5, 10, 20)
+RECALL_KS = (1, 3, 5, 10, 20, 50)
 
 
 @dataclass(frozen=True)

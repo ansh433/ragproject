@@ -74,9 +74,9 @@ def test_repo_plan_sizes_match_the_plan() -> None:
     sizes = {step: len(expand(spec, resolve_base(spec, specs=specs)[0])) for step, spec in specs.items()}
     assert sizes == {
         "BASELINE": 1, "P1-PARSE": 2, "P1-CHUNK": 10, "P1-EMBED": 1,
-        "P1-RETR": 18, "P1-RERANK": 3, "P2-GEN": 1,
+        "P1-RETR": 18, "P1-RERANK": 18, "P2-GEN": 1,
     }
-    assert sum(sizes.values()) == 36
+    assert sum(sizes.values()) == 51
 
 
 def test_resolve_base_is_provisional_until_winner_saved(tmp_path: Path) -> None:
