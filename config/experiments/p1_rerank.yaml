@@ -1,15 +1,16 @@
 step: P1-RERANK
 description: >-
-  Bigger candidate net plus a stronger cross-encoder. P1-RETR picked k=10 on
-  recall@5, which mixes net size with reranker quality: at k=20 the net
-  catches 73% of evidence but bge-reranker-base keeps only 43% in the top 5.
-  Sweep net depth x reranker strength, top 5 reaching generation.
+  Catch everything first, then let the reranker pick. Search is already
+  scoped to the question's company and year (right filing 74/75), so the net
+  can grow to the whole scope: candidates_k 3000 returns every chunk in scope
+  (largest scope is ~2,340 chunks). Semantic search only; keyword search is
+  parked. Each config reranks its whole net, so recall@10 is also the
+  top-10 result. evidence_recall@net is the share of evidence anywhere in the net.
 base: P1-EMBED
 stage: retrieval
 primary_metric: evidence_recall@5
 guard: {metric: evidence_recall@final, max_drop: 0.03}
-set: {rerank.top_n: 5}
+set: {retrieve.mode: vector, rerank.top_n: 5, rerank.batch_size: 32}
 sweep:
-  retrieve.mode: [vector, hybrid]
-  retrieve.candidates_k: [10, 20, 50]
+  retrieve.candidates_k: [50, 200, 3000]
   rerank.model: [BAAI/bge-reranker-base, BAAI/bge-reranker-large, BAAI/bge-reranker-v2-m3]

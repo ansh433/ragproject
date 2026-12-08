@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from statistics import mean
 from typing import Any, Iterable
 
-RECALL_KS = (1, 3, 5, 10, 20, 50)
+RECALL_KS = (1, 3, 5, 10, 20, 50, 100, 200)
 
 
 @dataclass(frozen=True)
@@ -95,6 +95,7 @@ def question_metrics(
     metrics["ndcg@10"] = ndcg_at_k(hits, n_evidence, 10)
     metrics["context_precision@final"] = context_precision(hits, final_k)
     metrics["evidence_recall@final"] = evidence_recall_at_k(hits, n_evidence, final_k)
+    metrics["evidence_recall@net"] = evidence_recall_at_k(hits, n_evidence, max(len(hits), 1))
     return metrics
 
 

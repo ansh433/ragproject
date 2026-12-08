@@ -32,7 +32,7 @@ Log = Callable[[str], None]
 RETRIEVAL_METRIC_KEYS = (
     [f"evidence_recall@{k}" for k in RECALL_KS]
     + [f"page_hit@{k}" for k in RECALL_KS]
-    + ["mrr", "ndcg@10", "context_precision@final", "evidence_recall@final"]
+    + ["mrr", "ndcg@10", "context_precision@final", "evidence_recall@final", "evidence_recall@net"]
 )
 # Generation stage: 1 generator call per answered question + judge calls
 # (answer_correctness, faithfulness, answer_relevance).
@@ -273,7 +273,8 @@ def score_question(question: Question, candidates, *, final_k: int) -> dict[str,
             "relevant": any(flags),
             "relevant_to": list(flags),
             "page_hit": page_hit,
-            "text": chunk.text[:400],
+            # big nets: keep previews only where they get read
+            **({"text": chunk.text[:400]} if candidate.rank <= 20 or any(flags) else {}),
         })
 
     return {
