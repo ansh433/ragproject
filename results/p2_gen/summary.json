@@ -1,0 +1,99 @@
+{
+  "updated": "2026-12-09T01:15:38+00:00",
+  "generator": "gemini-3.5-flash-lite",
+  "judge": "openai/gpt-oss-120b",
+  "prompt_version": "V3",
+  "judge_version": "J1",
+  "questions": 75,
+  "setups": {
+    "large_top20": {
+      "generated": 75,
+      "judged": 75,
+      "correct": 0.7467,
+      "correct_or_partial": 0.7467,
+      "verdicts": {
+        "incorrect": 16,
+        "correct": 56,
+        "refused": 3
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.68,
+        "metrics-generated": 0.88,
+        "novel-generated": 0.68
+      },
+      "numeric_checks": 20
+    },
+    "oracle": {
+      "generated": 75,
+      "judged": 75,
+      "correct": 0.8133,
+      "correct_or_partial": 0.8533,
+      "verdicts": {
+        "incorrect": 11,
+        "correct": 61,
+        "partial": 3
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.72,
+        "metrics-generated": 0.92,
+        "novel-generated": 0.8
+      },
+      "numeric_checks": 22
+    },
+    "no_context": {
+      "generated": 75,
+      "judged": 75,
+      "correct": 0.16,
+      "correct_or_partial": 0.1733,
+      "verdicts": {
+        "incorrect": 15,
+        "correct": 12,
+        "refused": 47,
+        "partial": 1
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.28,
+        "metrics-generated": 0.04,
+        "novel-generated": 0.16
+      },
+      "numeric_checks": 0
+    },
+    "semantic_top20": {
+      "generated": 75,
+      "judged": 75,
+      "correct": 0.6533,
+      "correct_or_partial": 0.6667,
+      "verdicts": {
+        "incorrect": 23,
+        "correct": 49,
+        "partial": 1,
+        "refused": 2
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.56,
+        "metrics-generated": 0.8,
+        "novel-generated": 0.6
+      },
+      "numeric_checks": 17
+    },
+    "large_top10": {
+      "generated": 75,
+      "judged": 75,
+      "correct": 0.6267,
+      "correct_or_partial": 0.68,
+      "verdicts": {
+        "incorrect": 22,
+        "correct": 47,
+        "refused": 2,
+        "partial": 4
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.56,
+        "metrics-generated": 0.68,
+        "novel-generated": 0.64
+      },
+      "numeric_checks": 16
+    }
+  },
+  "complete": true
+}
