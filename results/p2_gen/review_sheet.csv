@@ -1,0 +1,277 @@
+row,question,reference_answer,candidate_final_answer,candidate_full_answer,your_verdict (correct/partial/incorrect/refused),notes
+1,"According to the details clearly outlined within the balance sheet, how much total current assets did Nike have at the end of FY2019? Answer in USD millions.",$16525.00,"$16,525 million","To find Nike's total current assets at the end of FY2019 (May 31, 2019), we look at the Consolidated Balance Sheets under the ""Current assets"" section. 
+
+Total current assets for May 31, 2019 = $16,525 million.
+
+Final answer: $16,525 million",,
+2,"What drove gross margin change as of FY2022 for JnJ? If gross margin is not a useful metric for a company like this, then please state that and explain why.","For FY22, JnJ had changes in gross margin due to: One-time COVID-19 vaccine manufacturing exit related costs, Currency impacts in the Pharmaceutical segment, Commodity inflation in the MedTech and Consumer Health segments, partially offset by Supply chain benefits in the Consumer Health segment.","Cost of products sold increased by 4.1% to $31,089 million (or 32.7% of sales in 2022 vs. 31.8% in 2021), while detailed qualitative drivers for the slight gross margin decrease are not explicitly detailed beyond general factors like foreign exchange and commercial execution mentioned for overall sales.","Based on the provided excerpts, Gross Profit for the full year 2022 was $63,854 million compared to $63,920 million for 2021 (a 0.1% decrease), while sales increased by 1.3% to $94,943 million. Consequently, Cost of Products Sold increased by 4.1% to $31,089 million (representing 32.7% of sales in 2022 compared to 31.8% of sales in 2021). The excerpts do not provide a detailed narrative breakdown of the specific drivers behind the slight change in gross margin, other than mentioning overall reported sales growth of 1.3% driven by strong commercial execution offset by unfavorable foreign exchange.
+
+Calculation (Cost of Products Sold % of Sales):
+2022: $31,089 / $94,943 = 32.7%
+2021: $29,855 / $93,775 = 31.8%
+
+Final answer: Cost of products sold increased by 4.1% to $31,089 million (or 32.7% of sales in 2022 vs. 31.8% in 2021), while detailed qualitative drivers for the slight gross margin decrease are not explicitly detailed beyond general factors like foreign exchange and commercial execution mentioned for overall sales.",,
+3,"Has CVS Health reported any materially important ongoing legal battles from 2022, 2021 and 2020?","Yes, CVS Health has been involved in multiple ongoing legal battles. Some notable legal dispute areas for CVS are: (1) usual and customary pricing litigation: where it's claimed that CVSâs retail pharmacies overcharged for prescription drugs; (2) PBM litigation and investigations: where it's claimed that that rebate agreements between the drug manufacturers and PBMs caused inflated prices for certain drug products; and (3) controlled substances litigation: legal matters around opioids for which CVS has agreed to pay up to $4.3 billion to claimants in remediation and $625 million to attorneys and fees","While CVS Health reported several major legal matters (such as opioid litigation, PBM investigations, and pricing lawsuits), the company stated that none of its accruals for outstanding legal matters are material individually or in the aggregate to its financial condition, though potential future verdicts or settlements could be material.","Based on the provided excerpts, CVS Health reported significant ongoing legal matters, including the Usual and Customary Pricing Litigation, PBM Litigation and Investigations, and Controlled Substances (Opioid) Litigation and Subpoenas. Regarding materiality, the excerpts explicitly state that: ""None of the Company's accruals for outstanding legal matters are material individually or in the aggregate to the Company's financial condition."" However, the company also notes that substantial unanticipated verdicts, fines, and rulings could occur which could have a material adverse effect on its results of operations or financial position.
+
+Final answer: While CVS Health reported several major legal matters (such as opioid litigation, PBM investigations, and pricing lawsuits), the company stated that none of its accruals for outstanding legal matters are material individually or in the aggregate to its financial condition, though potential future verdicts or settlements could be material.",,
+4,Has Pepsico reported any materially important ongoing legal battles from FY2022 and FY2021?,"No, Pepsico is not involved in material legal battles.",The provided excerpts do not contain the information needed to answer whether PepsiCo reported materially important ongoing legal battles from FY2022 and FY2021.,"Based on the provided excerpts, the excerpts do not contain information regarding whether PepsiCo reported any materially important ongoing legal battles from FY2022 and FY2021 (Item 3, Legal Proceedings, is mentioned on page 3 as being on page 24, but the text of that page is not included in the excerpts).
+
+Final answer: The provided excerpts do not contain the information needed to answer whether PepsiCo reported materially important ongoing legal battles from FY2022 and FY2021.",,
+5,"Does Verizon have a reasonably healthy liquidity profile based on its quick ratio for FY 2022? If the quick ratio is not relevant to measure liquidity, please state that and explain why.",No. The quick ratio was approximately 0.54 for Verizon. It indicated that Verizon does not have a healthy liquidity profile.,"No, the quick ratio is not the most relevant measure of liquidity for Verizon; telecommunications companies typically maintain a working capital deficit and rely primarily on robust operating cash flows and external financing facilities to meet short-term obligations.","To assess Verizon's quick ratio for FY 2022, we use the balance sheet data as of December 31, 2022 (Excerpts [17] and [5]):
+- Cash and cash equivalents: $2,600 million
+- Accounts receivable, net: $24,506 million
+- Total current assets: $37,857 million (includes inventory of $2,388 million and prepaid expenses and other of $8,358 million)
+- Total current liabilities: $50,171 million
+
+Quick assets = Cash and cash equivalents + Accounts receivable, net = $2,600 million + $24,506 million = $27,106 million
+Quick ratio = Quick assets / Total current liabilities = $27,106 million / $50,171 million = 0.54
+
+While a quick ratio of 0.54 is below the traditional benchmark of 1.0, the quick ratio is not the most relevant or appropriate measure of liquidity for a capital-intensive telecommunications company like Verizon. Telecommunications companies typically operate with a working capital deficit because they rely on steady, predictable daily cash inflows from operations (net cash provided by operating activities was $37,141 million in 2022, per Excerpt [9]) and have access to external financing sources such as commercial paper programs and credit facilities (Excerpt [5]), making operating cash flow and access to capital markets much better indicators of their liquidity profile.
+
+Final answer: No, the quick ratio is not the most relevant measure of liquidity for Verizon; telecommunications companies typically maintain a working capital deficit and rely primarily on robust operating cash flows and external financing facilities to meet short-term obligations.",,
+6,"Has CVS Health reported any materially important ongoing legal battles from 2022, 2021 and 2020?","Yes, CVS Health has been involved in multiple ongoing legal battles. Some notable legal dispute areas for CVS are: (1) usual and customary pricing litigation: where it's claimed that CVSâs retail pharmacies overcharged for prescription drugs; (2) PBM litigation and investigations: where it's claimed that that rebate agreements between the drug manufacturers and PBMs caused inflated prices for certain drug products; and (3) controlled substances litigation: legal matters around opioids for which CVS has agreed to pay up to $4.3 billion to claimants in remediation and $625 million to attorneys and fees","Yes, CVS Health reported multiple ongoing legal battles, including opioid-related lawsuits and settlements, DOJ and DEA investigations, and various shareholder and employee class actions.","Based on the provided excerpts, CVS Health reported several significant ongoing legal matters from 2020, 2021, and 2022, including opioid-related litigation and investigations, DOJ/DEA subpoenas and Civil Investigative Demands (CIDs), prescription processing investigations (such as *U.S. ex rel. Bassan et al. v. Omnicare, Inc. and CVS Health Corp.*), and various securities and ERISA class actions.
+
+Final answer: Yes, CVS Health reported multiple ongoing legal battles, including opioid-related lawsuits and settlements, DOJ and DEA investigations, and various shareholder and employee class actions.",,
+7,Did Pfizer grow its PPNE between FY20 and FY21?,"Yes, change in PPNE was positive year over year",The excerpts do not contain the information needed to determine if Pfizer grew its PP&E between FY20 and FY21.,"Based on the provided excerpts, there is no mention of Pfizer's Property, Plant, and Equipment (PP&E) balance for either FY20 or FY21. Therefore, the excerpts do not contain the information needed to determine whether Pfizer grew its PP&E.
+
+Final answer: The excerpts do not contain the information needed to determine if Pfizer grew its PP&E between FY20 and FY21.",,
+8,What production rate changes is Boeing forecasting for FY2023?,"Boeing forecasts an increase in the production rates for the 737, 777X and 787 aircrafts in 2023.",I do not know because no excerpts were provided.,"No excerpts are provided, and as an AI model without real-time or proprietary access to Boeing's specific SEC filings (such as the 10-K or earnings releases) from the prompt, I do not have the exact management guidance figures for Boeing's FY2023 production rate changes on hand. 
+
+Final answer: I do not know because no excerpts were provided.",,
+9,"In 2022 Q2, which of JPM's business segments had the highest net income?",Corporate & Investment Bank. Its net income was $3725 million.,Consumer & Community Banking,"To determine which of JPM's business segments had the highest net income in 2022 Q2, we review the ""Three months ended June 30, 2022"" net income figures for each segment in Excerpt [1]:
+
+- Consumer & Community Banking: $3,100 million
+- Corporate & Investment Bank: $(45) million
+- Commercial Banking: $994 million
+- Asset & Wealth Management: $1,004 million
+- Corporate: $(174) million
+
+Comparing these figures, Consumer & Community Banking had the highest net income at $3,100 million.
+
+Final answer: Consumer & Community Banking",,
+10,What are the major products and services that AMD sells as of FY22?,"AMD sells server microprocessors (CPUs) and graphics processing units (GPUs), data processing units (DPUs), Field Programmable Gate Arrays (FPGAs), and Adaptive System-on-Chip (SoC) products for data centers; CPUs, accelerated processing units (APUs) that integrate CPUs and GPUs, and chipsets for desktop and notebook personal computers; discrete GPUs, and semi-custom SoC products and development services; and embedded CPUs, GPUs, APUs, FPGAs, and Adaptive SoC products.","AMD sells server and client CPUs, GPUs, APUs, chipsets, discrete GPUs, semi-custom SoCs and development services, embedded processors, DPUs, FPGAs, Adaptive SoCs, and occasionally licenses or sells portions of its IP portfolio.","Based on AMD's 2022 filings, the company's major products and services include:
+- Server microprocessors (CPUs) and graphics processing units (GPUs) for data centers
+- Client CPUs, accelerated processing units (APUs) that integrate CPUs and GPUs, and chipsets for desktop and notebook personal computers
+- Discrete GPUs, semi-custom System-on-Chip (SoC) products, and development services for gaming and other markets
+- Embedded CPUs, GPUs, APUs, FPGAs (Field Programmable Gate Arrays), and Adaptive SoC products
+- Data processing units (DPUs) for data centers
+- Intellectual property (IP) portfolio sales or licenses from time to time
+
+Final answer: AMD sells server and client CPUs, GPUs, APUs, chipsets, discrete GPUs, semi-custom SoCs and development services, embedded processors, DPUs, FPGAs, Adaptive SoCs, and occasionally licenses or sells portions of its IP portfolio.",,
+11,"According to the details clearly outlined within the balance sheet, how much total current assets did Nike have at the end of FY2019? Answer in USD millions.",$16525.00,"$16,525 million","To find the total current assets for Nike at the end of FY2019, we look at the Consolidated Balance Sheets excerpt:
+
+Total current assets for May 31, 2019: $16,525 million.
+
+Final answer: $16,525 million",,
+12,What is the FY2022 unadjusted EBITDA less capex for PepsiCo? Define unadjusted EBITDA as unadjusted operating income + depreciation and amortization [from cash flow statement]. Answer in USD millions. Respond to the question by assuming the perspective of an investment analyst who can only use the details shown within the statement of cash flows and the income statement.,$9068.00,The excerpts do not contain the capex figure needed to calculate unadjusted EBITDA less capex.,"To calculate FY2022 unadjusted EBITDA less capex for PepsiCo using the provided statements:
+
+1. **Unadjusted Operating Income (Operating Profit):** From the income statement / segment reporting data, reported operating profit for 2022 is **$11,512 million** (or $11,512 from excerpt [5]/[10]).
+2. **Depreciation and Amortization:** From the Consolidated Statement of Cash Flows (excerpt [16]), depreciation and amortization for 2022 is **$2,763 million**.
+3. **Unadjusted EBITDA:** 
+   $11,512\text{ million (Operating Profit)} + \$2,763\text{ million (D&A)} = \$14,275\text{ million}$
+4. **Capex:** The provided excerpts do not contain the figure for capital expenditures (purchases of property, plant, and equipment), so capex cannot be determined from the excerpts.
+
+Final answer: The excerpts do not contain the capex figure needed to calculate unadjusted EBITDA less capex.",,
+13,"What drove operating margin change as of FY2022 for 3M? If operating margin is not a useful metric for a company like this, then please state that and explain why.","Operating Margin for 3M in FY2022 has decreased by 1.7% primarily due to: 
+-Decrease in gross Margin
+-mostly one-off charges including Combat Arms Earplugs litigation, impairment related to exiting PFAS manufacturing, costs related to exiting Russia and divestiture-related restructuring
+charges","Operating margin decreased from 20.8% in 2021 to 19.1% in 2022, driven by total special items (a negative 1.7 percentage point impact) and negative raw material impacts (2.4 percentage points), partially offset by organic growth/productivity and other factors.","To find the drivers of the operating margin change for FY 2022, we look at the table provided in the excerpts (3M_2022_10K, page 19). The operating margin changed from 20.8% in 2021 to 19.1% in 2022. 
+
+The drivers of the change in operating margin (percent of net sales) for 2022 compared to the same period last year, including special items, are:
+- Same period last year: 20.8%
+- Total special items impact: -1.7 percentage points
+- Current period operating margin: 19.1%
+
+Alternatively, looking at the performance excluding special items (same period last year, excluding special items, was 22.2%, and current period, excluding special items, was 20.8%), the drivers of the change include:
+- Total organic growth/productivity and other: +1.0 percentage points
+- Raw material impact: -2.4 percentage points
+
+Final answer: Operating margin decreased from 20.8% in 2021 to 19.1% in 2022, driven by total special items (a negative 1.7 percentage point impact) and negative raw material impacts (2.4 percentage points), partially offset by organic growth/productivity and other factors.",,
+14,What drove revenue change as of the FY22 for AMD?,"In 2022, AMD reported Higher sales of their EPYC server processors, higher semi-custom product sales, and the inclusion of Xilinx embedded product sales","The increase in net revenue was driven by a 64% increase in Data Center segment revenue, a 21% increase in Gaming segment revenue, and a significant increase in Embedded segment revenue from the inclusion of Xilinx, which were partially offset by a 10% decrease in Client segment revenue.","Based on the provided excerpts, the change in net revenue for 2022 was driven by increases in several segments, partially offset by a decrease in another:
+- A 64% increase in Data Center segment revenue (driven by higher sales of EPYC server processors).
+- A 21% increase in Gaming segment revenue (driven by higher semi-custom product sales).
+- A significant increase in Embedded segment revenue (driven by the inclusion of Xilinx embedded product sales).
+- This growth was partially offset by a 10% decrease in Client segment revenue (driven by lower processor shipments due to a weak PC market and inventory correction actions).
+
+Final answer: The increase in net revenue was driven by a 64% increase in Data Center segment revenue, a 21% increase in Gaming segment revenue, and a significant increase in Embedded segment revenue from the inclusion of Xilinx, which were partially offset by a 10% decrease in Client segment revenue.",,
+15,"Answer the following question as if you are an equity research analyst and have lost internet connection so you do not have access to financial metric providers. According to the details clearly outlined within the P&L statement and the statement of cash flows, what is the FY2015 depreciation and amortization (D&A from cash flow statement) % margin for AMD?",4.2%,4.18%,"To find the FY2015 D&A % margin for AMD, we use the Depreciation and Amortization from the statement of cash flows and Net Revenue from the P&L statement (Statement of Operations):
+
+- FY2015 Depreciation and amortization (from cash flows): $167 million
+- FY2015 Net revenue (from P&L): $3,991 million
+
+Calculation:
+$\text{D\&A Margin} = \frac{\$167 \text{ million}}{\$3,991 \text{ million}} \times 100 \approx 4.18\%$
+
+Final answer: 4.18%",,
+16,What production rate changes is Boeing forecasting for FY2023?,"Boeing forecasts an increase in the production rates for the 737, 777X and 787 aircrafts in 2023.","I do not know, as no excerpts were provided.","No excerpts are provided for me to reference the specific details of Boeing's FY2023 filings. From general knowledge without specific excerpt data, I do not have the exact production rate forecasts memorized for Boeing's FY2023. 
+
+Final answer: I do not know, as no excerpts were provided.",,
+17,"Among operations, investing, and financing activities, which brought in the most (or lost the least) cash flow for AMD in FY22?","In 2022, AMD brought in the most cashflow from Operations",Operating activities,"To determine which activity brought in the most (or lost the least) cash flow for AMD in FY22, we examine the cash flow categories for the year ended December 31, 2022, from Excerpt [9]:
+
+- Net cash provided by operating activities: $3,565 million
+- Net cash provided by investing activities: $1,999 million
+- Net cash used in financing activities: $(3,264) million
+
+Operating activities brought in $3,565 million, which is the highest positive cash flow among the three categories.
+
+Final answer: Operating activities",,
+18,Which debt securities are registered to trade on a national securities exchange under Ulta Beauty's name as of FY2023?,There are none,None,"Based on the excerpts provided from Form 8-K and Form 10-K filings, Ulta Beauty's filings list common stock (Common Stock, par value $0.01 per share) registered under Section 12(b) of the Act to trade on the NASDAQ Global Select Market. The excerpts do not mention any registered debt securities trading on a national securities exchange under Ulta Beauty's name.
+
+Final answer: None",,
+19,Did Ulta Beauty's wages expense as a percent of net sales increase or decrease in FY2023?,"Wages expense as a percent of net sales increased in FY2023. The answer here assumes FY2023 refers to the 12 months ended on January 28, 2023 (although the company refers to this period as its fiscal 2022.",The excerpts do not contain the information needed to answer whether wages expense as a percent of net sales increased or decreased in FY2023.,"Based on the provided excerpts, the financial filings do not contain a breakdown of ""wages expense"" or specific salary/wage line items separate from Selling, General, and Administrative (SG&A) expenses (though store payroll and benefits are mentioned qualitatively as a driver of SG&A changes in Q1). Therefore, the excerpts do not contain the specific information needed to calculate wages expense as a percent of net sales for FY2023.
+
+Final answer: The excerpts do not contain the information needed to answer whether wages expense as a percent of net sales increased or decreased in FY2023.",,
+20,"How much was the Real change in Sales for AMCOR in FY 2023 vs FY 2022, if we exclude the impact of FX movement, passthrough costs and one-off items?",The Real Growth was flat in FY 2023 vs FY 2022.,-3%,"To find the real change in sales for Amcor in FY 2023 vs FY 2022 excluding the impact of FX movement, passthrough costs, and one-off items, we look at the ""Comparable Constant Currency Growth %"" for the Twelve Months Ended June 30 for Total net sales.
+
+From the table under ""Twelve Months Ended June 30"", the Total Comparable Constant Currency Growth % is given as -3%.
+
+Alternatively, starting from the Reported Growth % of 1%, we adjust for FX (-3%), Raw Material Pass Through (5%), and Items affecting comparability (-1%):
+Total Real Change = Reported Growth % (1%) - FX% (-3%) - Raw Material Pass Through% (5%) - Items affecting comparability% (-1%)
+1% - (-3%) - 5% - (-1%) = 1 + 3 - 5 + 1 = -3%
+
+Final answer: -3%",,
+21,What are the geographies that American Express primarily operates in as of 2022?,"United States, EMEA, APAC, and LACC","United States and outside the United States (including regions such as the United Kingdom, Japan, the European Union, Australia, Canada, Mexico, EMEA, APAC, and LACC)","Based on the provided excerpts, American Express evaluates its geographic operations primarily based on the United States versus outside the United States, with specific geographic regions outside the U.S. including the United Kingdom, Japan, the European Union, Australia, Canada, and Mexico (as well as broader reporting regions such as EMEA representing Europe, the Middle East, and Africa; APAC representing Asia Pacific, Australia, and New Zealand; and LACC representing Latin America, Canada, and the Caribbean).
+
+Final answer: United States and outside the United States (including regions such as the United Kingdom, Japan, the European Union, Australia, Canada, Mexico, EMEA, APAC, and LACC)",,
+22,"If we exclude the impact of M&A, which segment has dragged down 3M's overall growth in 2022?",The consumer segment shrunk by 0.9% organically.,The provided excerpts do not contain sufficient data for all segments to determine which one dragged down overall growth in 2022 excluding M&A.,"To determine which segment dragged down 3M's overall growth in 2022 when excluding M&A (i.e., looking at organic sales or the individual segment performances), we examine the available segment details in the excerpts. 
+
+However, the provided excerpts do not contain the full consolidated organic growth figures or the complete organic growth breakdown for all four of 3M's operating segments for the year 2022 (specifically, Transportation and Electronics and Health Care organic sales rates for 2022 are missing from the text). 
+
+Final answer: The provided excerpts do not contain sufficient data for all segments to determine which one dragged down overall growth in 2022 excluding M&A.",,
+23,What is the FY2017 - FY2019 3 year average of capex as a % of revenue for Activision Blizzard? Answer in units of percents and round to one decimal place. Calculate (or extract) the answer from the statement of income and the cash flow statement.,1.9%,The excerpts do not contain what is needed to calculate the FY2017 capex.,"To find the 3-year average of capex as a percentage of revenue for FY2017 to FY2019, we extract the capital expenditures (or purchase of property and equipment, typically found in cash flows or MD&A) and total net revenues for each year. 
+
+From the excerpts:
+- Total Net Revenues:
+  - FY2017: $7,017 million [1]
+  - FY2018: $7,500 million [1]
+  - FY2019: $6,489 million [1]
+- Capital Expenditures (Capex):
+  - FY2019 Capex: $116 million [11]
+  - FY2018 Capex: $131 million [11]
+  - FY2017 Capex: Not explicitly provided in the excerpts (the excerpts mention 2019 and 2018 capital expenditures of $116 million and $131 million, respectively, but do not provide the FY2017 capex figure).
+
+Since the excerpts do not contain the FY2017 capital expenditures figure, the 3-year average cannot be calculated from the provided text.
+
+Final answer: The excerpts do not contain what is needed to calculate the FY2017 capex.",,
+24,Did Ulta Beauty's wages expense as a percent of net sales increase or decrease in FY2023?,"Wages expense as a percent of net sales increased in FY2023. The answer here assumes FY2023 refers to the 12 months ended on January 28, 2023 (although the company refers to this period as its fiscal 2022.",The excerpts do not contain information for FY2023.,"Based on the provided excerpts, there is no mention or figure regarding Ulta Beauty's wages expense as a percent of net sales in FY2023. The excerpts only provide information for the fourth quarter of fiscal 2022 and the full year of fiscal 2022 (comparing them to fiscal 2021). 
+
+Final answer: The excerpts do not contain information for FY2023.",,
+25,Which debt securities are registered to trade on a national securities exchange under 3M's name as of Q2 of 2023?,"Following debt securities registered under 3M's name are listed to trade on the New York Stock Exchange:
+-1.500% Notes due 2026 (Trading Symbol: MMM26)
+-1.750% Notes due 2030 (Trading Symbol: MMM30)
+-1.500% Notes due 2031 (Trading Symbol: MMM31)","1.500% Notes due 2026, 1.750% Notes due 2030, and 1.500% Notes due 2031","Based on the SEC filing excerpts provided (specifically Excerpt [1]), the debt securities registered to trade on a national securities exchange (New York Stock Exchange) under 3M's name as of Q2 2023 are:
+- 1.500% Notes due 2026
+- 1.750% Notes due 2030
+- 1.500% Notes due 2031
+
+Final answer: 1.500% Notes due 2026, 1.750% Notes due 2030, and 1.500% Notes due 2031",,
+26,What are the major products and services that AMD sells as of FY22?,"AMD sells server microprocessors (CPUs) and graphics processing units (GPUs), data processing units (DPUs), Field Programmable Gate Arrays (FPGAs), and Adaptive System-on-Chip (SoC) products for data centers; CPUs, accelerated processing units (APUs) that integrate CPUs and GPUs, and chipsets for desktop and notebook personal computers; discrete GPUs, and semi-custom SoC products and development services; and embedded CPUs, GPUs, APUs, FPGAs, and Adaptive SoC products.","Server and data center CPUs, GPUs, DPUs, FPGAs, and Adaptive SoCs; desktop and notebook CPUs, APUs, and chipsets; discrete GPUs, semi-custom SoC products, and development services; embedded CPUs, GPUs, APUs, FPGAs, and Adaptive SoCs; and the sale or licensing of IP portfolio portions.","Based on the provided excerpt (AMD_2022_10K, page 3), AMD primarily offers the following major products and services:
+
+1. Server microprocessors (CPUs) and graphics processing units (GPUs), data processing units (DPUs), Field Programmable Gate Arrays (FPGAs), and Adaptive System-on-Chip (SoC) products for data centers.
+2. CPUs, accelerated processing units (APUs) that integrate CPUs and GPUs, and chipsets for desktop and notebook personal computers.
+3. Discrete GPUs, and semi-custom SoC products and development services.
+4. Embedded CPUs, GPUs, APUs, FPGAs, and Adaptive SoC products.
+5. Selling or licensing portions of its intellectual property (IP) portfolio.
+
+Final answer: Server and data center CPUs, GPUs, DPUs, FPGAs, and Adaptive SoCs; desktop and notebook CPUs, APUs, and chipsets; discrete GPUs, semi-custom SoC products, and development services; embedded CPUs, GPUs, APUs, FPGAs, and Adaptive SoCs; and the sale or licensing of IP portfolio portions.",,
+27,What are three main companies acquired by Pfizer mentioned in this 10K report?,"Trillium, Array, and Therachon","Allergan, Seagen, and Hospira (or Anacor/Medivation)","Based on the provided excerpts, the acquisitions mentioned across the various Pfizer reports include:
+1. Allergan (referenced in Excerpts [1], [3], [4], [8] as part of a proposed merger agreement)
+2. Seagen (referenced in Excerpt [2] as part of an agreement to acquire)
+3. Anacor, Medivation, and Hospira (referenced in Excerpts [5] and [6])
+
+Final answer: Allergan, Seagen, and Hospira (or Anacor/Medivation)",,
+28,"Considering the data in the balance sheet, what is Block's (formerly known as Square) FY2016 working capital ratio? Define working capital ratio as total current assets divided by total current liabilities. Round your answer to two decimal places.",1.73,1.73,"To find Block's FY2016 working capital ratio, we divide total current assets by total current liabilities as of December 31, 2016, using the figures from the Consolidated Balance Sheets [2]:
+
+Total current assets (December 31, 2016) = $1,001,425 thousand
+Total current liabilities (December 31, 2016) = $577,464 thousand
+
+Working Capital Ratio = $1,001,425 / $577,464 = 1.7342...
+
+Rounding to two decimal places, we get 1.73.
+
+Final answer: 1.73",,
+29,"We need to calculate a reasonable approximation (or exact number if possible) of a financial metric. Basing your judgment by information plainly provided in the statement of income, what is Nike's three year average of cost of goods sold as a % of revenue from FY2016 to FY2018? Answer in units of percents and round to one decimal place.",55.1%,55.1%,"To calculate Nike's three-year average of cost of goods sold (cost of sales) as a percentage of revenue from FY2016 to FY2018, we use the Revenues and Cost of sales figures from Excerpt [1]:
+
+- **FY2016**: Cost of sales = $17,405 million, Revenues = $32,376 million
+  $\text{COGS \%} = \frac{17,405}{32,376} \approx 53.759\%$
+- **FY2017**: Cost of sales = $19,038 million, Revenues = $34,350 million
+  $\text{COGS \%} = \frac{19,038}{34,350} \approx 55.424\%$
+- **FY2018**: Cost of sales = $20,441 million, Revenues = $36,397 million
+  $\text{COGS \%} = \frac{20,441}{36,397} \approx 56.161\%$
+
+Three-year average:
+$\frac{53.759\% + 55.424\% + 56.161\%}{3} = \frac{165.344\%}{3} \approx 55.1\%$
+
+Final answer: 55.1%",,
+30,"Has CVS Health reported any materially important ongoing legal battles from 2022, 2021 and 2020?","Yes, CVS Health has been involved in multiple ongoing legal battles. Some notable legal dispute areas for CVS are: (1) usual and customary pricing litigation: where it's claimed that CVSâs retail pharmacies overcharged for prescription drugs; (2) PBM litigation and investigations: where it's claimed that that rebate agreements between the drug manufacturers and PBMs caused inflated prices for certain drug products; and (3) controlled substances litigation: legal matters around opioids for which CVS has agreed to pay up to $4.3 billion to claimants in remediation and $625 million to attorneys and fees",Yes,"Based on the excerpts provided, CVS Health has reported ongoing legal battles, including opioid-related litigation and investigations, government subpoenas/CIDs (such as from the DOJ and DEA), and prescription processing litigation involving False Claims Act allegations. The company noted that the outcome of these legal matters could have a material effect on its business, financial condition, operating results, and/or cash flows (e.g., Excerpts [3], [5], and [20]).
+
+Final answer: Yes",,
+31,What is Adobe's year-over-year change in unadjusted operating income from FY2015 to FY2016 (in units of percents and round to one decimal place)? Give a solution to the question by using the income statement.,65.4%,65.4%,"To find Adobe's year-over-year change in unadjusted operating income from FY2015 to FY2016, we use the operating income figures from the Consolidated Statements of Income:
+- FY2015 Operating Income: $903,095 thousand
+- FY2016 Operating Income: $1,493,602 thousand
+
+Calculation:
+$$\frac{1,493,602 - 903,095}{903,095} \times 100\% = \frac{590,507}{903,095} \times 100\% \approx 65.4\%$$
+
+Final answer: 65.4%",,
+32,"At the Pepsico AGM held on May 3, 2023, what was the outcome of the shareholder vote on the shareholder proposal for a congruency report by Pepsico on net-zero emissions policies?",The shareholder proposal for a congruency report by Pepsico on net-zero emissions policies was defeated.,Defeated,"To determine the outcome of the shareholder vote on the congruency report on net-zero emissions policies from the PepsiCo AGM held on May 3, 2>**3, we look at excerpt [1]:
+(8) The shareholder proposal regarding a congruency report on net-zero emissions policies was defeated:
+For 19,718,780
+Against 977,228,788
+Abstain 23,200,321
+Broker Non-Votes 172,969,325
+
+Final answer: Defeated",,
+33,What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response to the question by relying on the details shown in the cash flow statement.,$1577.00,"$1,577 million","To find the FY2018 capital expenditure amount for 3M, we look at the Purchases of property, plant and equipment (PP&E) in the Consolidated Statement of Cash Flows (or the Cash Flows from Investing Activities section).
+
+From excerpt [4] or [6]:
+Purchases of property, plant and equipment (PP&E) in 2018 = $1,577 million.
+
+Final answer: $1,577 million",,
+34,"In 2022 Q2, which of JPM's business segments had the highest net income?",Corporate & Investment Bank. Its net income was $3725 million.,The excerpts do not contain the net income for JPM's business segments in 2022 Q2.,"Based on the provided excerpts, there is no mention of the specific net income figures for JPMorgan's individual business segments for 2022 Q2. 
+
+Final answer: The excerpts do not contain the net income for JPM's business segments in 2022 Q2.",,
+35,Did Pfizer grow its PPNE between FY20 and FY21?,"Yes, change in PPNE was positive year over year",The excerpts do not contain the information needed to answer this question.,"Based on the provided excerpts, there is no mention of Property, Plant, and Equipment (PP&E) or its balance for FY20 and FY21, so the excerpts do not contain what is needed to determine if Pfizer grew its PP&E.
+
+Final answer: The excerpts do not contain the information needed to answer this question.",,
+36,Assume that you are a public equities analyst. Answer the following question by primarily using information that is shown in the balance sheet: what is the year end FY2018 net PPNE for 3M? Answer in USD billions.,$8.70,"The excerpts do not contain the total net PP&E for 3M as of December 31, 2018.","To find the net Property, Plant, and Equipment (PP&E) for FY2018, we can locate the net PP&E figure for China/Hong Kong or other regional breakdowns provided in the excerpts, but for the total company net PP&E, the excerpts do not directly provide a consolidated balance sheet summary table showing total PP&E as of December 31, 2018. However, looking at the geographic segment data [1, 7], net PP&E is listed by region (e.g., China/Hong Kong net PP&E was $542 million at December 31, 2018 [7]), but the total company net PP&E line is not fully detailed in the excerpts. 
+
+Wait, excerpt [7] lists segment net sales and other data, but does not provide total company net PP&E. Since the complete Consolidated Balance Sheet is not included in the excerpts to provide the exact total net PP&E figure for FY2018, the excerpts plainly do not contain what is needed.
+
+Final answer: The excerpts do not contain the total net PP&E for 3M as of December 31, 2018.",,
+37,"If we exclude the impact of M&A, which segment has dragged down 3M's overall growth in 2022?",The consumer segment shrunk by 0.9% organically.,Consumer Business,"To determine which segment dragged down 3M's overall growth in 2022 on an organic basis (excluding M&A impact), we look at the organic sales growth rates for each of 3M's operating business segments in 2022 provided in the excerpts:
+
+1. Safety and Industrial: Organic sales growth of 1.0% (Exhibits [8])
+2. Consumer Business: Organic sales growth of (0.9)% (Exhibits [17])
+*(Note: For Transportation & Electronics and Health Care, specific percentage organic growth rates for 2022 are not fully listed in the excerpts, but Consumer is explicitly stated to have an organic sales change of (0.9)%. Since Safety and Industrial grew at positive 1.0% and Consumer declined, Consumer is identified as a drag.)*
+
+Calculation:
+Consumer Business organic sales change = (0.9)%
+
+Final answer: Consumer Business",,
+38,"Does AMD have a reasonably healthy liquidity profile based on its quick ratio for FY22? If the quick ratio is not relevant to measure liquidity, please state that and explain why.","Yes. The quick ratio is 1.57, calculated as (cash and cash equivalents+Short term investments+Accounts receivable, net+receivables from related parties)/ (current liabilities).","Yes, AMD has a reasonably healthy liquidity profile based on its quick ratio of approximately 1.57 for FY22.","To assess AMD's liquidity profile for FY22 (December 31, 2022), we can calculate the quick ratio. The quick ratio measures a company's ability to cover its short-term obligations with its most liquid assets (cash and cash equivalents, short-term investments, and accounts receivable, excluding less liquid inventories and prepaid expenses).
+
+Using the balance sheet figures for December 31, 2022 (in millions):
+- Cash and cash equivalents: $4,835
+- Short-term investments: $1,020
+- Accounts receivable, net: $4,126
+- Receivables from related parties: $2
+- Total Quick Assets = $4,835 + $1,020 + $4,126 + $2 = $9,983
+- Total Current Liabilities: $6,369
+
+Quick Ratio = Total Quick Assets / Total Current Liabilities
+Quick Ratio = $9,983 / $6,369 ≈ 1.57
+
+A quick ratio of 1.57 indicates that AMD has $1.57 of liquid assets for every $1.00 of current liabilities, suggesting a reasonably healthy short-term liquidity profile as it can easily pay off its short-term obligations without needing to sell inventory.
+
+Final answer: Yes, AMD has a reasonably healthy liquidity profile based on its quick ratio of approximately 1.57 for FY22.",,
+39,"As of FY2023Q1, by how many percentage points did Pepsico raise full year guidance in respect of core constant currency EPS growth?",Pepsico raised full year guidance in respect of core constant currency EPS growth by 1 percentage point.,1 percentage point,"To find the change in full-year guidance for core constant currency EPS growth as of FY2023Q1:
+- Previous guidance: 8 percent
+- New guidance: 9 percent
+- Increase: 9% - 8% = 1 percentage point
+
+Final answer: 1 percentage point",,
+40,"We need to calculate a financial metric by using information only provided within the balance sheet. Please answer the following question: what is Boeing's year end FY2018 net property, plant, and equipment (in USD millions)?",$12645.00,"$12,645 million","To find Boeing's net property, plant, and equipment at year-end FY2018, we can look at the Consolidated Statements of Financial Position (excerpt [2]):
+Property, plant and equipment, net at December 31, 2018 = $12,645 million.
+
+Final answer: $12,645 million",,

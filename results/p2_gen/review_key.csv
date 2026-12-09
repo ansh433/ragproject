@@ -1,0 +1,41 @@
+row,id,setup,judge_method,judge_verdict,judge_reason
+1,financebench_id_03531,oracle,numeric,correct,number matches the reference
+2,financebench_id_00669,large_top10,llm,partial,"Mentions foreign exchange but omits key drivers like COVID vaccine exit costs, commodity inflation, and supply chain benefits"
+3,financebench_id_01107,oracle,llm,partial,"Correctly identifies the same legal areas, but adds extra materiality claim not present in the reference"
+4,financebench_id_00735,large_top20,llm,refused,The candidate claims insufficient information rather than confirming no material legal battles.
+5,financebench_id_00216,semantic_top20,llm,partial,Provides correct quick ratio but concludes the metric is irrelevant rather than stating liquidity is unhealthy as the reference does
+6,financebench_id_01107,large_top10,llm,partial,Conclusion is yes but omits reference's pricing and PBM litigation areas
+7,financebench_id_00302,semantic_top20,llm,refused,"Candidate claims lack of information, contradicting reference's affirmative answer"
+8,financebench_id_00494,semantic_top20,llm,refused,The candidate claims lack of information and does not provide the forecasted increase.
+9,financebench_id_00394,semantic_top20,llm,incorrect,Candidate's conclusion does not match reference; wrong segment and numbers
+10,financebench_id_00995,large_top20,llm,correct,"Candidate includes all reference items and adds only extra, non‑contradictory details"
+11,financebench_id_03531,semantic_top20,numeric,correct,number matches the reference
+12,financebench_id_03620,semantic_top20,llm,incorrect,"Candidate did not provide the $9,068 million figure and claimed insufficient data"
+13,financebench_id_01226,large_top10,llm,partial,Mentions special items causing a 1.7% drop but adds unrelated raw material impact and omits the specific one‑off charges cited in the reference
+14,financebench_id_01198,oracle,llm,partial,Includes the correct drivers but adds an extra client segment decline not mentioned in the reference
+15,financebench_id_03069,large_top20,numeric,correct,number matches the reference
+16,financebench_id_00494,large_top20,llm,refused,Candidate claims insufficient information and does not provide the forecast.
+17,financebench_id_01279,semantic_top20,llm,correct,Conclusion matches reference that operations provided the most cash flow
+18,financebench_id_00746,semantic_top20,llm,correct,The candidate correctly concludes that no debt securities are registered to trade on a national exchange.
+19,financebench_id_00606,large_top20,llm,refused,"Candidate claims insufficient information, contradicting reference conclusion"
+20,financebench_id_01930,oracle,llm,incorrect,"Candidate concludes -3% change, but reference states growth was flat (0%)."
+21,financebench_id_01028,large_top10,llm,partial,Includes the correct geographies but adds extra regions not in the reference
+22,financebench_id_01865,large_top10,llm,refused,"Candidate claims insufficient data, not matching reference conclusion"
+23,financebench_id_07966,semantic_top20,llm,incorrect,"Candidate says data missing, but reference provides 1.9%"
+24,financebench_id_00606,oracle,llm,incorrect,"Candidate says no information, contradicting reference that wages expense increased"
+25,financebench_id_00941,large_top20,llm,correct,The candidate's conclusion matches the reference answer exactly.
+26,financebench_id_00995,oracle,llm,partial,Includes all reference items but adds IP licensing not mentioned in the reference
+27,financebench_id_02416,large_top20,llm,incorrect,Candidate lists different companies than the reference answer
+28,financebench_id_04660,large_top10,numeric,correct,number matches the reference
+29,financebench_id_04302,large_top10,numeric,correct,number matches the reference
+30,financebench_id_01107,large_top20,llm,correct,"Candidate correctly concludes CVS Health has ongoing legal battles, matching the reference answer"
+31,financebench_id_07507,large_top10,numeric,correct,number matches the reference
+32,financebench_id_01482,large_top10,llm,correct,Conclusion matches reference that the proposal was defeated
+33,financebench_id_03029,large_top20,numeric,correct,number matches the reference
+34,financebench_id_00394,large_top10,llm,incorrect,"Candidate claims no data, contradicting reference answer"
+35,financebench_id_00302,large_top10,llm,refused,"Candidate claims insufficient information, contradicting reference's affirmative answer"
+36,financebench_id_04672,large_top10,llm,incorrect,"Candidate claims data missing, but reference provides $8.70 billion"
+37,financebench_id_01865,semantic_top20,llm,correct,"The candidate correctly identifies the consumer segment as the drag, matching the reference answer."
+38,financebench_id_00222,oracle,llm,correct,Conclusion and quick ratio match the reference answer
+39,financebench_id_01476,large_top20,llm,correct,Conclusion matches reference (1 percentage point).
+40,financebench_id_10285,large_top20,numeric,correct,number matches the reference
