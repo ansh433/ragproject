@@ -54,10 +54,10 @@ use_dir(RESULTS_DIRS[0])
 # Run order: the most informative setups first, so partial results are useful.
 SETUPS = ["large_top20", "oracle", "no_context", "semantic_top20", "large_top10"]
 PROMPT_VERSION = "V3"
-# Judge: "gemini" (default since 2026-12-09; Groq's daily token limit made
-# judging take days) or "groq". Each judge writes its own judge_version, so
+# Judge: "groq" (default) or "gemini" (Gemini Flash's free tier allowed only
+# ~20 judgements a day on 2026-12-09). Each judge writes its own judge_version, so
 # summaries never mix verdicts from two judges.
-JUDGE_PROVIDER = os.environ.get("P2_JUDGE_PROVIDER", "gemini")
+JUDGE_PROVIDER = os.environ.get("P2_JUDGE_PROVIDER", "groq")
 JUDGE_VERSION = {"groq": "J2", "gemini": "J2G"}[JUDGE_PROVIDER]  # J1: no rounding slack, extra detail graded partial
 
 # Set P2_GEN_MODEL to pin a model; otherwise the newest Flash-Lite model the
@@ -283,10 +283,24 @@ def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int 
     raise RuntimeError("gemini: too many retries")
 
 
+# GROQ_API_KEY, then GROQ_API_KEY_2, GROQ_API_KEY_3, ...: when one key's daily
+# limit is spent, judging moves on to the next. Groq's limits are per
+# organization, so extra keys only help if they come from another organization.
+GROQ_KEYS = [k for k in [os.environ.get("GROQ_API_KEY")] + [os.environ.get(f"GROQ_API_KEY_{i}") for i in range(2, 10)] if k]
+
+
 def call_groq(prompt: str, limiter: Limiter) -> tuple[str, int]:
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise SystemExit("GROQ_API_KEY is not set")
+    while GROQ_KEYS:
+        try:
+            return call_groq_with_key(prompt, limiter, GROQ_KEYS[0])
+        except DailyQuotaExhausted:
+            GROQ_KEYS.pop(0)
+            if GROQ_KEYS:
+                log(f"groq key spent for today; {len(GROQ_KEYS)} key(s) left")
+    raise DailyQuotaExhausted("groq daily quota (every key)")
+
+
+def call_groq_with_key(prompt: str, limiter: Limiter, key: str) -> tuple[str, int]:
     url = "https://api.groq.com/openai/v1/chat/completions"
     body = {
         "model": JUDGE_MODEL,
