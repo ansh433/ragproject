@@ -62,7 +62,7 @@ JUDGE_VERSION = {"groq": "J2", "gemini": "J2G"}[JUDGE_PROVIDER]  # J1: no roundi
 
 # Set P2_GEN_MODEL to pin a model; otherwise the newest Flash-Lite model the
 # key can use is looked up at start (Google retires model names over time).
-GEN_MODEL = os.environ.get("P2_GEN_MODEL", "")
+GEN_MODEL = os.environ.get("P2_GEN_MODEL", "gemini-3.5-flash-lite")  # pinned: every result so far uses it; "" = auto-pick newest
 # With the Gemini judge, P2_JUDGE_MODEL pins it; otherwise the newest Flash
 # (not Flash-Lite) model is picked, so the judge is not the generator itself.
 # gemini-3.5-flash is pinned for the Gemini judge (the 3.6-3.8 Flash models
