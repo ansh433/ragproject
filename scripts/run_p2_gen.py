@@ -186,10 +186,13 @@ def post(url: str, body: dict, headers: dict, timeout: int = 180) -> tuple[int, 
         except json.JSONDecodeError:
             payload = {"raw": raw.decode(errors="replace")[:500]}
         return error.code, payload, dict(error.headers or {})
+    except (TimeoutError, urllib.error.URLError, ConnectionError) as error:
+        # A dropped or timed-out connection is retried like a 503.
+        return 599, {"error": f"network: {error}"}, {}
 
 
-def resolve_gemini_model(family: str = "flash-lite") -> str:
-    """Newest stable text model of a family ("flash-lite" or "flash") that supports generateContent for this key."""
+def gemini_models(family: str) -> list[str]:
+    """Text models of a family ("flash-lite" or "flash") that support generateContent for this key, newest stable first."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise SystemExit("GEMINI_API_KEY is not set")
@@ -204,7 +207,7 @@ def resolve_gemini_model(family: str = "flash-lite") -> str:
             name = model.get("name", "").removeprefix("models/")
             in_family = ("flash-lite" in name) if family == "flash-lite" else ("flash" in name and "lite" not in name)
             if ("generateContent" in model.get("supportedGenerationMethods", []) and in_family
-                    and not re.search(r"tts|image|audio|live|native|embed|vision|thinking|computer", name)):
+                    and not re.search(r"tts|image|audio|live|native|embed|vision|thinking|computer|omni", name)):
                 names.append(name)
         page = data.get("nextPageToken", "")
         if not page:
@@ -217,9 +220,32 @@ def resolve_gemini_model(family: str = "flash-lite") -> str:
         unstable = any(word in name for word in ("preview", "exp", "latest"))
         return (not unstable, version, -len(name))
 
-    best = max(names, key=rank)
-    log(f"{family} models for this key: {', '.join(sorted(names))}; using {best}")
+    ranked = sorted(names, key=rank, reverse=True)
+    log(f"{family} models for this key, best first: {', '.join(ranked)}")
+    return ranked
+
+
+def resolve_gemini_model(family: str = "flash-lite") -> str:
+    """Newest stable text model of a family that supports generateContent for this key."""
+    best = gemini_models(family)[0]
+    log(f"using {best}")
     return best
+
+
+def pick_gemini_judge() -> str:
+    """Newest Flash model that answers a tiny request now. The newest models
+    can return 503 for hours on the free tier, so each is probed in turn."""
+    key = os.environ.get("GEMINI_API_KEY")
+    names = gemini_models("flash")
+    for name in names:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent"
+        body = {"contents": [{"parts": [{"text": 'Reply with {"ok": true}'}]}],
+                "generationConfig": {"maxOutputTokens": 200, "responseMimeType": "application/json"}}
+        status, data, _ = post(url, body, {"x-goog-api-key": key}, timeout=60)
+        log(f"  judge probe {name}: {status}")
+        if status == 200:
+            return name
+    raise SystemExit("no Gemini Flash model answered; set P2_JUDGE_MODEL or P2_JUDGE_PROVIDER=groq")
 
 
 def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int = 1500, json_output: bool = False) -> tuple[str, int]:
@@ -243,7 +269,7 @@ def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int 
         text = json.dumps(data)
         if status == 429 and "PerDay" in text:
             raise DailyQuotaExhausted("gemini daily quota")
-        if status in (429, 500, 502, 503, 504):
+        if status in (429, 500, 502, 503, 504, 599):
             delay = 30 * (attempt + 1)
             match = re.search(r'"retryDelay":\s*"(\d+)s"', text)
             if match:
@@ -279,7 +305,7 @@ def call_groq(prompt: str, limiter: Limiter) -> tuple[str, int]:
         text = json.dumps(data).lower()
         if status == 429 and ("per day" in text or "(tpd)" in text or "(rpd)" in text):
             raise DailyQuotaExhausted("groq daily quota")
-        if status in (429, 500, 502, 503, 504):
+        if status in (429, 500, 502, 503, 504, 599):
             delay = 20 * (attempt + 1)
             retry_after = {k.lower(): v for k, v in headers.items()}.get("retry-after")
             if retry_after:
@@ -415,6 +441,9 @@ def run_judging(questions: list[dict], deadline: float, limit: int | None) -> bo
         except DailyQuotaExhausted:
             log(f"{JUDGE_PROVIDER} judge daily quota spent; judging continues on the next run")
             return False
+        except RuntimeError as error:
+            log(f"judge unavailable ({str(error)[:200]}); judging continues on the next run")
+            return False
         try:
             parsed = json.loads(raw)
             verdict = str(parsed.get("verdict", "")).lower().strip()
@@ -487,7 +516,7 @@ def main() -> int:
     if not args.summary_only and not GEN_MODEL:
         GEN_MODEL = resolve_gemini_model()
     if not args.summary_only and JUDGE_PROVIDER == "gemini" and not JUDGE_MODEL:
-        JUDGE_MODEL = resolve_gemini_model("flash")
+        JUDGE_MODEL = pick_gemini_judge()
     deadline = time.monotonic() + args.max_minutes * 60
     all_complete = True
     for directory in dirs:
