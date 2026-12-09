@@ -1,56 +1,99 @@
 {
-  "updated": "2026-12-09T15:19:56+00:00",
-  "generator": "see generations.jsonl",
-  "judge": "gemini-3.5-flash",
+  "updated": "2026-12-09T17:31:18+00:00",
+  "generator": "gemini-3.5-flash-lite",
+  "judge": "openai/gpt-oss-120b",
   "prompt_version": "V3",
-  "judge_version": "J2G",
+  "judge_version": "J2",
   "questions": 75,
   "setups": {
     "large_top20": {
       "generated": 75,
-      "judged": 0,
-      "correct": null,
-      "correct_or_partial": null,
-      "verdicts": {},
-      "correct_by_type": {},
-      "numeric_checks": 0
+      "judged": 75,
+      "correct": 0.7467,
+      "correct_or_partial": 0.7467,
+      "verdicts": {
+        "incorrect": 15,
+        "correct": 56,
+        "refused": 4
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.68,
+        "metrics-generated": 0.88,
+        "novel-generated": 0.68
+      },
+      "numeric_checks": 21
     },
     "oracle": {
       "generated": 75,
-      "judged": 0,
-      "correct": null,
-      "correct_or_partial": null,
-      "verdicts": {},
-      "correct_by_type": {},
-      "numeric_checks": 0
+      "judged": 75,
+      "correct": 0.8533,
+      "correct_or_partial": 0.8667,
+      "verdicts": {
+        "incorrect": 10,
+        "correct": 64,
+        "partial": 1
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.8,
+        "metrics-generated": 0.96,
+        "novel-generated": 0.8
+      },
+      "numeric_checks": 23
     },
     "no_context": {
       "generated": 75,
-      "judged": 0,
-      "correct": null,
-      "correct_or_partial": null,
-      "verdicts": {},
-      "correct_by_type": {},
+      "judged": 75,
+      "correct": 0.1467,
+      "correct_or_partial": 0.1733,
+      "verdicts": {
+        "incorrect": 15,
+        "correct": 11,
+        "refused": 47,
+        "partial": 2
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.24,
+        "metrics-generated": 0.04,
+        "novel-generated": 0.16
+      },
       "numeric_checks": 0
     },
     "semantic_top20": {
       "generated": 75,
-      "judged": 0,
-      "correct": null,
-      "correct_or_partial": null,
-      "verdicts": {},
-      "correct_by_type": {},
-      "numeric_checks": 0
+      "judged": 75,
+      "correct": 0.6667,
+      "correct_or_partial": 0.6933,
+      "verdicts": {
+        "incorrect": 22,
+        "correct": 50,
+        "partial": 2,
+        "refused": 1
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.56,
+        "metrics-generated": 0.84,
+        "novel-generated": 0.6
+      },
+      "numeric_checks": 18
     },
     "large_top10": {
       "generated": 75,
-      "judged": 0,
-      "correct": null,
-      "correct_or_partial": null,
-      "verdicts": {},
-      "correct_by_type": {},
-      "numeric_checks": 0
+      "judged": 75,
+      "correct": 0.68,
+      "correct_or_partial": 0.6933,
+      "verdicts": {
+        "incorrect": 21,
+        "correct": 51,
+        "refused": 2,
+        "partial": 1
+      },
+      "correct_by_type": {
+        "domain-relevant": 0.64,
+        "metrics-generated": 0.76,
+        "novel-generated": 0.64
+      },
+      "numeric_checks": 17
     }
   },
-  "complete": false
+  "complete": true
 }
