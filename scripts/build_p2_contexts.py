@@ -8,6 +8,10 @@ index. Only filings that appear in the needed rankings are parsed.
   uv run python scripts/build_p2_contexts.py \
       --semantic-run runs/P1-RERANK/<run_id> --reranked-run runs/P1-RERANK/<run_id>
 
+  test split (from the FINAL run):
+  uv run python scripts/build_p2_contexts.py --semantic-run runs/FINAL/<id> \
+      --reranked-run runs/FINAL/<id> --out results/p2_gen/test/contexts.jsonl.gz
+
 Writes results/p2_gen/contexts.jsonl.gz: one record per question with the
 question, gold answer and the context for each setup.
 """
@@ -40,6 +44,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--semantic-run", type=Path, required=True, help="P1-RERANK run dir, no reranker")
     parser.add_argument("--reranked-run", type=Path, required=True, help="P1-RERANK run dir, bge-reranker-large")
+    parser.add_argument("--out", type=Path, default=OUT, help="e.g. results/p2_gen/test/contexts.jsonl.gz")
     args = parser.parse_args()
 
     semantic = read_rankings(args.semantic_run)
@@ -81,8 +86,9 @@ def main() -> int:
         return out
 
     questions = {q.id: q for q in load_questions()}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT, "wt", encoding="utf-8") as file:
+    out = args.out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out, "wt", encoding="utf-8") as file:
         for qid in sorted(reranked):
             q = questions[qid]
             record = {
@@ -104,7 +110,7 @@ def main() -> int:
                 },
             }
             file.write(json.dumps(record, ensure_ascii=False) + "\n")
-    print(f"wrote {OUT.relative_to(PROJECT_ROOT)} ({len(reranked)} questions)")
+    print(f"wrote {out.relative_to(PROJECT_ROOT)} ({len(reranked)} questions)")
     return 0
 
 
