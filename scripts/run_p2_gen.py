@@ -34,15 +34,27 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "results" / "p2_gen"
-CONTEXTS = OUT_DIR / "contexts.jsonl.gz"
-GENERATIONS = OUT_DIR / "generations.jsonl"
-JUDGEMENTS = OUT_DIR / "judgements.jsonl"
+# Each results dir holds its own contexts and results: dev first, then the
+# held-out test split (built from the FINAL retrieval run). Dirs without a
+# contexts file are skipped. Test lives under p2_gen/ so the workflow's
+# "git add results/p2_gen" commits it too.
+RESULTS_DIRS = [ROOT / "results" / "p2_gen", ROOT / "results" / "p2_gen" / "test"]
+
+
+def use_dir(path: Path) -> None:
+    global OUT_DIR, CONTEXTS, GENERATIONS, JUDGEMENTS
+    OUT_DIR = path
+    CONTEXTS = path / "contexts.jsonl.gz"
+    GENERATIONS = path / "generations.jsonl"
+    JUDGEMENTS = path / "judgements.jsonl"
+
+
+use_dir(RESULTS_DIRS[0])
 
 # Run order: the most informative setups first, so partial results are useful.
 SETUPS = ["large_top20", "oracle", "no_context", "semantic_top20", "large_top10"]
 PROMPT_VERSION = "V3"
-JUDGE_VERSION = "J1"
+JUDGE_VERSION = "J2"  # J1: no rounding slack, extra detail graded partial
 
 # Set P2_GEN_MODEL to pin a model; otherwise the newest Flash-Lite model the
 # key can use is looked up at start (Google retires model names over time).
@@ -80,8 +92,8 @@ Candidate answer (its final line is its conclusion):
 {answer}
 
 Grade the candidate's conclusion:
-- "correct": same conclusion as the reference. Numbers may differ only by rounding or by equivalent units (e.g. 1,577 million = 1.577 billion).
-- "partial": part of the reference is right and part is missing or wrong.
+- "correct": same conclusion as the reference. Numbers may differ by rounding (within about 1%) or by equivalent units (e.g. 1,577 million = 1.577 billion). Extra details beyond the reference do not lower the grade unless they contradict it.
+- "partial": part of the reference's conclusion is right and part is missing or wrong.
 - "incorrect": a different number, period, entity or conclusion.
 - "refused": the candidate says it cannot answer or lacks the information.
 
@@ -324,7 +336,7 @@ def numeric_match(gold: str, final: str) -> bool:
         value = parse_number(token)
         if value is None:
             continue
-        if abs(value - target) <= max(0.5 * 10 ** -max(decimals, 0), abs(target) * 0.005):
+        if abs(value - target) <= max(0.5 * 10 ** -max(decimals, 0), abs(target) * 0.01):
             return True
     return False
 
@@ -453,18 +465,26 @@ def main() -> int:
     parser.add_argument("--summary-only", action="store_true")
     args = parser.parse_args()
 
-    questions = load_contexts()
     global GEN_MODEL
+    dirs = [d for d in RESULTS_DIRS if (d / "contexts.jsonl.gz").exists()]
+    if not dirs:
+        raise SystemExit("no contexts.jsonl.gz found: run scripts/build_p2_contexts.py first")
     if not args.summary_only and not GEN_MODEL:
         GEN_MODEL = resolve_gemini_model()
     deadline = time.monotonic() + args.max_minutes * 60
-    if not args.summary_only:
-        run_generation(questions, deadline, args.limit)
-        run_judging(questions, deadline, args.limit)
-    summary = summarize(questions)
-    for setup, stats in summary["setups"].items():
-        log(f"{setup:15s} generated {stats['generated']:3d}  judged {stats['judged']:3d}  correct {stats['correct']}")
-    log("ALL DONE: every setup generated and judged" if summary["complete"] else "not finished yet; the next run continues")
+    all_complete = True
+    for directory in dirs:
+        use_dir(directory)
+        log(f"== {directory.relative_to(ROOT)}")
+        questions = load_contexts()
+        if not args.summary_only:
+            run_generation(questions, deadline, args.limit)
+            run_judging(questions, deadline, args.limit)
+        summary = summarize(questions)
+        for setup, stats in summary["setups"].items():
+            log(f"{setup:15s} generated {stats['generated']:3d}  judged {stats['judged']:3d}  correct {stats['correct']}")
+        all_complete = all_complete and summary["complete"]
+    log("ALL DONE: every setup generated and judged" if all_complete else "not finished yet; the next run continues")
     return 0
 
 

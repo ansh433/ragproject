@@ -35,7 +35,7 @@ SETUPS = ["oracle", "large_top20", "large_top10", "semantic_top20", "no_context"
 PAIRS = [("large_top20", "large_top10"), ("large_top20", "semantic_top20"),
          ("oracle", "large_top20"), ("large_top20", "no_context")]
 PROMPT_VERSION = "V3"
-JUDGE_VERSION = "J1"
+JUDGE_VERSION = "J2"  # --judge-version J1 for the first, stricter judge
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -64,13 +64,13 @@ def mcnemar_exact(b: int, c: int) -> float:
     return min(1.0, 2 * tail)
 
 
-def load(results: Path) -> tuple[list[dict], dict, dict]:
+def load(results: Path, judge_version: str = JUDGE_VERSION) -> tuple[list[dict], dict, dict]:
     with gzip.open(results / "contexts.jsonl.gz", "rt", encoding="utf-8") as file:
         questions = [json.loads(line) for line in file]
     gens = {(r["id"], r["setup"]): r for r in read_jsonl(results / "generations.jsonl")
             if r.get("prompt_version") == PROMPT_VERSION}
     judged = {(r["id"], r["setup"]): r for r in read_jsonl(results / "judgements.jsonl")
-              if r.get("judge_version") == JUDGE_VERSION}
+              if r.get("judge_version") == judge_version}
     return questions, gens, judged
 
 
@@ -199,14 +199,15 @@ def main() -> None:
     parser.add_argument("--review-sheet", action="store_true")
     parser.add_argument("--sheet-size", type=int, default=40)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--judge-version", default=JUDGE_VERSION)
     args = parser.parse_args()
 
-    questions, gens, judged = load(args.results)
+    questions, gens, judged = load(args.results, args.judge_version)
     if not judged:
-        raise SystemExit(f"no {JUDGE_VERSION} judgements in {args.results} yet")
+        raise SystemExit(f"no {args.judge_version} judgements in {args.results} yet")
     analysis = analyse(questions, judged)
     print_report(analysis)
-    (args.results / "analysis.json").write_text(json.dumps(analysis, indent=2) + "\n", encoding="utf-8")
+    (args.results / f"analysis_{args.judge_version}.json").write_text(json.dumps(analysis, indent=2) + "\n", encoding="utf-8")
     if args.review_sheet:
         review_sheet(questions, gens, judged, args.results, args.sheet_size, args.seed)
 
