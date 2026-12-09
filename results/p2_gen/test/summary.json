@@ -1,23 +1,24 @@
 {
-  "updated": "2026-12-09T13:45:07+00:00",
+  "updated": "2026-12-09T15:08:03+00:00",
   "generator": "gemini-3.5-flash-lite",
-  "judge": "openai/gpt-oss-120b",
+  "judge": "gemini-3.5-flash",
   "prompt_version": "V3",
-  "judge_version": "J2",
+  "judge_version": "J2G",
   "questions": 75,
   "setups": {
     "large_top20": {
       "generated": 75,
-      "judged": 12,
-      "correct": 0.6667,
-      "correct_or_partial": 0.6667,
+      "judged": 17,
+      "correct": 0.5882,
+      "correct_or_partial": 0.5882,
       "verdicts": {
-        "incorrect": 4,
-        "correct": 8
+        "refused": 3,
+        "correct": 10,
+        "incorrect": 4
       },
       "correct_by_type": {
-        "domain-relevant": 0.75,
-        "novel-generated": 0.5
+        "domain-relevant": 0.5556,
+        "novel-generated": 0.625
       },
       "numeric_checks": 0
     },
