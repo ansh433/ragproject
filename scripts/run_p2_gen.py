@@ -88,6 +88,11 @@ Grade the candidate's conclusion:
 Reply with JSON only: {{"verdict": "correct|partial|incorrect|refused", "reason": "<one short sentence>"}}"""
 
 
+# Groq sits behind Cloudflare, which rejects the default "Python-urllib" agent
+# with "error code: 1010".
+USER_AGENT = "ragproject-p2-gen/1.0"
+
+
 class DailyQuotaExhausted(Exception):
     pass
 
@@ -151,7 +156,7 @@ def estimate_tokens(text: str, output: int) -> int:
 
 
 def post(url: str, body: dict, headers: dict, timeout: int = 180) -> tuple[int, dict, dict]:
-    request = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **headers})
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "User-Agent": USER_AGENT, **headers})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.status, json.loads(response.read() or b"{}"), dict(response.headers)
@@ -173,7 +178,7 @@ def resolve_gemini_model() -> str:
     page = ""
     for _ in range(10):
         url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" + (f"&pageToken={page}" if page else "")
-        request = urllib.request.Request(url, headers={"x-goog-api-key": key})
+        request = urllib.request.Request(url, headers={"x-goog-api-key": key, "User-Agent": USER_AGENT})
         with urllib.request.urlopen(request, timeout=60) as response:
             data = json.loads(response.read())
         for model in data.get("models", []):
