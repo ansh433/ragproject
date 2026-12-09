@@ -65,7 +65,9 @@ JUDGE_VERSION = {"groq": "J2", "gemini": "J2G"}[JUDGE_PROVIDER]  # J1: no roundi
 GEN_MODEL = os.environ.get("P2_GEN_MODEL", "")
 # With the Gemini judge, P2_JUDGE_MODEL pins it; otherwise the newest Flash
 # (not Flash-Lite) model is picked, so the judge is not the generator itself.
-JUDGE_MODEL = os.environ.get("P2_JUDGE_MODEL", "openai/gpt-oss-120b" if JUDGE_PROVIDER == "groq" else "")
+# gemini-3.5-flash is pinned for the Gemini judge (the 3.6-3.8 Flash models
+# returned 503s on the free tier); P2_JUDGE_MODEL=auto probes newest-first instead.
+JUDGE_MODEL = os.environ.get("P2_JUDGE_MODEL", "openai/gpt-oss-120b" if JUDGE_PROVIDER == "groq" else "gemini-3.5-flash")
 
 # Free-tier limits, kept a little under the published numbers.
 LIMITS = {
@@ -515,7 +517,7 @@ def main() -> int:
         raise SystemExit("no contexts.jsonl.gz found: run scripts/build_p2_contexts.py first")
     if not args.summary_only and not GEN_MODEL:
         GEN_MODEL = resolve_gemini_model()
-    if not args.summary_only and JUDGE_PROVIDER == "gemini" and not JUDGE_MODEL:
+    if not args.summary_only and JUDGE_PROVIDER == "gemini" and JUDGE_MODEL in ("", "auto"):
         JUDGE_MODEL = pick_gemini_judge()
     deadline = time.monotonic() + args.max_minutes * 60
     all_complete = True

@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09T15:08:03+00:00",
-  "generator": "gemini-3.5-flash-lite",
+  "updated": "2026-12-09T15:19:56+00:00",
+  "generator": "see generations.jsonl",
   "judge": "gemini-3.5-flash",
   "prompt_version": "V3",
   "judge_version": "J2G",
@@ -8,16 +8,16 @@
   "setups": {
     "large_top20": {
       "generated": 75,
-      "judged": 17,
-      "correct": 0.5882,
-      "correct_or_partial": 0.5882,
+      "judged": 16,
+      "correct": 0.625,
+      "correct_or_partial": 0.625,
       "verdicts": {
-        "refused": 3,
         "correct": 10,
+        "refused": 2,
         "incorrect": 4
       },
       "correct_by_type": {
-        "domain-relevant": 0.5556,
+        "domain-relevant": 0.625,
         "novel-generated": 0.625
       },
       "numeric_checks": 0

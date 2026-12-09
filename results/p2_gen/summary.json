@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-09T15:08:03+00:00",
-  "generator": "gemini-3.5-flash-lite",
+  "updated": "2026-12-09T15:19:56+00:00",
+  "generator": "see generations.jsonl",
   "judge": "gemini-3.5-flash",
   "prompt_version": "V3",
   "judge_version": "J2G",
