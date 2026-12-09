@@ -54,16 +54,23 @@ use_dir(RESULTS_DIRS[0])
 # Run order: the most informative setups first, so partial results are useful.
 SETUPS = ["large_top20", "oracle", "no_context", "semantic_top20", "large_top10"]
 PROMPT_VERSION = "V3"
-JUDGE_VERSION = "J2"  # J1: no rounding slack, extra detail graded partial
+# Judge: "gemini" (default since 2026-12-09; Groq's daily token limit made
+# judging take days) or "groq". Each judge writes its own judge_version, so
+# summaries never mix verdicts from two judges.
+JUDGE_PROVIDER = os.environ.get("P2_JUDGE_PROVIDER", "gemini")
+JUDGE_VERSION = {"groq": "J2", "gemini": "J2G"}[JUDGE_PROVIDER]  # J1: no rounding slack, extra detail graded partial
 
 # Set P2_GEN_MODEL to pin a model; otherwise the newest Flash-Lite model the
 # key can use is looked up at start (Google retires model names over time).
 GEN_MODEL = os.environ.get("P2_GEN_MODEL", "")
-JUDGE_MODEL = os.environ.get("P2_JUDGE_MODEL", "openai/gpt-oss-120b")
+# With the Gemini judge, P2_JUDGE_MODEL pins it; otherwise the newest Flash
+# (not Flash-Lite) model is picked, so the judge is not the generator itself.
+JUDGE_MODEL = os.environ.get("P2_JUDGE_MODEL", "openai/gpt-oss-120b" if JUDGE_PROVIDER == "groq" else "")
 
 # Free-tier limits, kept a little under the published numbers.
 LIMITS = {
     "gemini": {"rpm": int(os.environ.get("GEMINI_RPM", 9)), "tpm": 240_000},
+    "gemini_judge": {"rpm": int(os.environ.get("GEMINI_JUDGE_RPM", 9)), "tpm": 240_000},
     "groq": {"rpm": int(os.environ.get("GROQ_RPM", 25)), "tpm": int(os.environ.get("GROQ_TPM", 7_500))},
 }
 
@@ -181,8 +188,8 @@ def post(url: str, body: dict, headers: dict, timeout: int = 180) -> tuple[int, 
         return error.code, payload, dict(error.headers or {})
 
 
-def resolve_gemini_model() -> str:
-    """Newest stable text Flash-Lite model that supports generateContent for this key."""
+def resolve_gemini_model(family: str = "flash-lite") -> str:
+    """Newest stable text model of a family ("flash-lite" or "flash") that supports generateContent for this key."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise SystemExit("GEMINI_API_KEY is not set")
@@ -195,33 +202,37 @@ def resolve_gemini_model() -> str:
             data = json.loads(response.read())
         for model in data.get("models", []):
             name = model.get("name", "").removeprefix("models/")
-            if ("generateContent" in model.get("supportedGenerationMethods", []) and "flash-lite" in name
-                    and not re.search(r"tts|image|audio|live|native|embed|vision|thinking", name)):
+            in_family = ("flash-lite" in name) if family == "flash-lite" else ("flash" in name and "lite" not in name)
+            if ("generateContent" in model.get("supportedGenerationMethods", []) and in_family
+                    and not re.search(r"tts|image|audio|live|native|embed|vision|thinking|computer", name)):
                 names.append(name)
         page = data.get("nextPageToken", "")
         if not page:
             break
     if not names:
-        raise SystemExit("no Flash-Lite model available to this key; set P2_GEN_MODEL")
+        raise SystemExit(f"no {family} model available to this key; set P2_GEN_MODEL / P2_JUDGE_MODEL")
 
     def rank(name: str) -> tuple:
-        version = [int(part) for part in re.findall(r"\d+", name.split("flash-lite")[0])]
+        version = [int(part) for part in re.findall(r"\d+", name.split("flash")[0])]
         unstable = any(word in name for word in ("preview", "exp", "latest"))
         return (not unstable, version, -len(name))
 
     best = max(names, key=rank)
-    log(f"Flash-Lite models for this key: {', '.join(sorted(names))}; using {best}")
+    log(f"{family} models for this key: {', '.join(sorted(names))}; using {best}")
     return best
 
 
-def call_gemini(prompt: str, limiter: Limiter) -> tuple[str, int]:
+def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int = 1500, json_output: bool = False) -> tuple[str, int]:
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise SystemExit("GEMINI_API_KEY is not set")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEN_MODEL}:generateContent"
-    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.0, "maxOutputTokens": 1500}}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model or GEN_MODEL}:generateContent"
+    config: dict = {"temperature": 0.0, "maxOutputTokens": max_output}
+    if json_output:
+        config["responseMimeType"] = "application/json"
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config}
     for attempt in range(6):
-        limiter.wait(estimate_tokens(prompt, 1500))
+        limiter.wait(estimate_tokens(prompt, max_output))
         status, data, _ = post(url, body, {"x-goog-api-key": key})
         if status == 200:
             usage = data.get("usageMetadata", {}).get("totalTokenCount", estimate_tokens(prompt, 300))
@@ -384,7 +395,7 @@ def run_judging(questions: list[dict], deadline: float, limit: int | None) -> bo
     todo = [row for row in generations if (row["id"], row["setup"]) not in done]
     if limit is not None:
         todo = todo[:limit]
-    limiter = Limiter(**LIMITS["groq"])
+    limiter = Limiter(**LIMITS["groq" if JUDGE_PROVIDER == "groq" else "gemini_judge"])
     log(f"judging: {len(done)} done, {len(todo)} to do ({JUDGE_MODEL})")
     for number, gen in enumerate(todo, start=1):
         if time.monotonic() > deadline:
@@ -397,9 +408,12 @@ def run_judging(questions: list[dict], deadline: float, limit: int | None) -> bo
             continue
         prompt = JUDGE_PROMPT.format(question=q["question"], gold=q["gold_answer"], answer=gen["answer"][-2500:])
         try:
-            raw, tokens = call_groq(prompt, limiter)
+            if JUDGE_PROVIDER == "groq":
+                raw, tokens = call_groq(prompt, limiter)
+            else:
+                raw, tokens = call_gemini(prompt, limiter, model=JUDGE_MODEL, max_output=4000, json_output=True)
         except DailyQuotaExhausted:
-            log("Groq daily quota spent; judging continues on the next run")
+            log(f"{JUDGE_PROVIDER} judge daily quota spent; judging continues on the next run")
             return False
         try:
             parsed = json.loads(raw)
@@ -465,12 +479,15 @@ def main() -> int:
     parser.add_argument("--summary-only", action="store_true")
     args = parser.parse_args()
 
-    global GEN_MODEL
-    dirs = [d for d in RESULTS_DIRS if (d / "contexts.jsonl.gz").exists()]
+    global GEN_MODEL, JUDGE_MODEL
+    # Newest split first, so a judge's daily quota goes to the test split before dev.
+    dirs = [d for d in reversed(RESULTS_DIRS) if (d / "contexts.jsonl.gz").exists()]
     if not dirs:
         raise SystemExit("no contexts.jsonl.gz found: run scripts/build_p2_contexts.py first")
     if not args.summary_only and not GEN_MODEL:
         GEN_MODEL = resolve_gemini_model()
+    if not args.summary_only and JUDGE_PROVIDER == "gemini" and not JUDGE_MODEL:
+        JUDGE_MODEL = resolve_gemini_model("flash")
     deadline = time.monotonic() + args.max_minutes * 60
     all_complete = True
     for directory in dirs:
