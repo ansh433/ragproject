@@ -118,6 +118,11 @@ class DailyQuotaExhausted(Exception):
     pass
 
 
+# The last successful Gemini call: pure call time (request to response, no
+# rate-limit waits or retries) and the API's token counts.
+LAST_CALL: dict = {}
+
+
 # ------------------------------------------------------------------ io helpers
 
 
@@ -261,9 +266,16 @@ def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int 
     body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config}
     for attempt in range(6):
         limiter.wait(estimate_tokens(prompt, max_output))
+        started = time.monotonic()
         status, data, _ = post(url, body, {"x-goog-api-key": key})
         if status == 200:
-            usage = data.get("usageMetadata", {}).get("totalTokenCount", estimate_tokens(prompt, 300))
+            meta = data.get("usageMetadata", {})
+            LAST_CALL.clear()
+            LAST_CALL.update({"seconds": round(time.monotonic() - started, 3),
+                              "input_tokens": meta.get("promptTokenCount"),
+                              "output_tokens": meta.get("candidatesTokenCount"),
+                              "thinking_tokens": meta.get("thoughtsTokenCount", 0)})
+            usage = meta.get("totalTokenCount", estimate_tokens(prompt, 300))
             limiter.record(usage)
             parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
             return "".join(part.get("text", "") for part in parts).strip(), usage
@@ -546,6 +558,10 @@ def main() -> int:
         for setup, stats in summary["setups"].items():
             log(f"{setup:15s} generated {stats['generated']:3d}  judged {stats['judged']:3d}  correct {stats['correct']}")
         all_complete = all_complete and summary["complete"]
+    exp1 = ROOT / "results" / "p2_gen" / "exp1" / "contexts.jsonl.gz"
+    if exp1.exists():
+        import p2_exp1  # experiment 1: baskets, cited answers, checks (see p2_exp1.py)
+        all_complete = p2_exp1.run(sys.modules[__name__], deadline, summary_only=args.summary_only) and all_complete
     log("ALL DONE: every setup generated and judged" if all_complete else "not finished yet; the next run continues")
     return 0
 
