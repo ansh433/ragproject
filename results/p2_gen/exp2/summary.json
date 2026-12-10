@@ -1,0 +1,96 @@
+{
+  "updated": "2026-12-10T14:57:36+00:00",
+  "generator": "gemini-3.5-flash-lite",
+  "judge": "openai/gpt-oss-120b",
+  "questions": 75,
+  "decision_rule": "most correct wins; within 3 questions of the best = tied; among tied, fewest confidently wrong",
+  "setups": {
+    "A": {
+      "answered": 75,
+      "judged": 75,
+      "correct": 55,
+      "accuracy": 73.3,
+      "confidently_wrong": 8,
+      "not_confirmed": 22,
+      "not_found": 8,
+      "reasked": 0,
+      "evidence_in_context": 85.3,
+      "seconds_median": 1.9,
+      "seconds_p95": 2.81,
+      "input_tokens_mean": 23117,
+      "usd_per_question": 0.0078,
+      "labels": {
+        "verified": {
+          "n": 29,
+          "correct": 26
+        },
+        "not_confirmed": {
+          "n": 22,
+          "correct": 17
+        },
+        "not_found": {
+          "n": 8,
+          "correct": 1
+        },
+        "analysis": {
+          "n": 16,
+          "correct": 11
+        }
+      }
+    },
+    "B": {
+      "answered": 44,
+      "judged": 0,
+      "correct": 0,
+      "accuracy": null,
+      "confidently_wrong": 0,
+      "not_confirmed": 0,
+      "not_found": 0,
+      "reasked": 16,
+      "evidence_in_context": 81.8,
+      "seconds_median": 5.46,
+      "seconds_p95": 23.94,
+      "input_tokens_mean": 32042,
+      "usd_per_question": 0.01071,
+      "labels": {}
+    },
+    "C": {
+      "answered": 0,
+      "judged": 0,
+      "correct": 0,
+      "accuracy": null,
+      "confidently_wrong": 0,
+      "not_confirmed": 0,
+      "not_found": 0,
+      "reasked": 0,
+      "evidence_in_context": null,
+      "seconds_median": null,
+      "seconds_p95": null,
+      "input_tokens_mean": null,
+      "usd_per_question": null,
+      "labels": {}
+    },
+    "D": {
+      "answered": 0,
+      "judged": 0,
+      "correct": 0,
+      "accuracy": null,
+      "confidently_wrong": 0,
+      "not_confirmed": 0,
+      "not_found": 0,
+      "reasked": 0,
+      "evidence_in_context": null,
+      "seconds_median": null,
+      "seconds_p95": null,
+      "input_tokens_mean": null,
+      "usd_per_question": null,
+      "labels": {},
+      "votes": {
+        "majority_with_B": 0,
+        "majority_against_B": 0,
+        "no_majority": 0
+      }
+    }
+  },
+  "complete": false
+}
