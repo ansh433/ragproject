@@ -8,13 +8,15 @@ Generator: Gemini 3.5 Flash-Lite (free tier). Embeddings: bge-large-en-v1.5. Eva
 
 | FinanceBench, judged correct | Dev (75 q) | Test (75 q) |
 |---|---|---|
-| This pipeline (setup C) | **61 / 75 (81.3%)** | pending |
+| This pipeline (setup C) | 61 / 75 (81.3%) | **51 / 75 (68.0%)** |
 | Oracle: the model given the gold evidence pages | 64 / 75 (85.3%) | 63 / 75 (84.0%) |
-| Simple RAG baseline (top-20 chunks) | 47 / 75 (62.7%) | |
+| Simple RAG baseline (top-20 chunks, no checks) | 47 / 75 (62.7%) | 51 / 75 (68.0%) |
 
-- The gap to the oracle on dev is not significant (paired McNemar, 2 vs 5 discordant questions, p = 0.45).
+- The test number is the one to quote. Dev was used to choose between setups, and its 81.3% did not hold: on test the pipeline matches the simple baseline (4 questions each way) and is 16 points below the oracle (2 vs 14 discordant questions, paired McNemar p = 0.004).
+- What the pipeline adds over the baseline is not accuracy but checked answers: every figure carries a page citation, and the label says how far to trust it. On test, answers labelled *verified* were correct 31 of 40 times (78%). 13 answers were confidently wrong (labelled verified or analysis but judged incorrect).
+- Where it loses to the oracle (14 questions): in 8 the evidence page was among the pages the model read and it misread or abstained; in 6 retrieval or scope missed the page.
 - Answers were judged by an LLM judge (gpt-oss-120b on Groq, rubric "J2"). The judge has not been checked against human grading.
-- The dev split was used to choose between setups; test was run once, with the chosen setup only.
+- Test was run once, with the chosen setup only.
 
 ### Corpus
 
