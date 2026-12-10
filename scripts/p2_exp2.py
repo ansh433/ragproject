@@ -40,6 +40,14 @@ SELECTIONS = EXP_DIR / "selections.jsonl"
 ANSWERS = EXP_DIR / "answers.jsonl"
 JUDGEMENTS = EXP_DIR / "judgements.jsonl"
 SETUPS = ["A", "B", "C", "D"]
+
+
+def configure(exp_dir: Path, setups: list[str]) -> None:
+    """Point the module at another split's folder (e.g. results/p2_gen/test/exp2) and setups (e.g. ["C"])."""
+    global EXP_DIR, CONTEXTS, SELECTIONS, ANSWERS, JUDGEMENTS, SETUPS
+    EXP_DIR, SETUPS = exp_dir, list(setups)
+    CONTEXTS, SELECTIONS = exp_dir / "contexts.jsonl.gz", exp_dir / "selections.jsonl"
+    ANSWERS, JUDGEMENTS = exp_dir / "answers.jsonl", exp_dir / "judgements.jsonl"
 PROMPT_VERSION = "E3"
 NET, ALWAYS_KEEP, SELECT_MIN, SELECT_CAP = 200, 5, 3, 15
 VOTE_TEMPERATURE = 0.7
@@ -223,7 +231,7 @@ def run_answers(g, questions: list[dict], deadline: float) -> None:
     selections = {r["id"]: r for r in g.read_jsonl(SELECTIONS)}
     limiter = g.Limiter(**g.LIMITS["gemini"])
     b_rows = {r["id"]: r for r in g.read_jsonl(ANSWERS) if r["setup"] == "B"}
-    todo = [(s, q) for s in ("B", "C", "D") for q in questions if (q["id"], s) not in done]
+    todo = [(s, q) for s in ("B", "C", "D") if s in SETUPS for q in questions if (q["id"], s) not in done]
     g.log(f"exp2 answers: {len(done)} done, {len(todo)} to do ({g.GEN_MODEL})")
     for number, (setup, q) in enumerate(todo, start=1):
         if time.monotonic() > deadline:
@@ -335,7 +343,7 @@ def _pct(k: int, n: int):
 
 def summarize(g, questions: list[dict]) -> dict:
     judged = {(r["id"], r["setup"]): r["verdict"] for r in g.read_jsonl(JUDGEMENTS) if r.get("judge_version") == g.JUDGE_VERSION}
-    rows = a_rows(questions) + list(g.read_jsonl(ANSWERS))
+    rows = (a_rows(questions) if "A" in SETUPS else []) + list(g.read_jsonl(ANSWERS))
     for r in rows:
         if r["setup"] != "A":
             r["verdict"] = judged.get((r["id"], r["setup"]))
@@ -370,7 +378,17 @@ def summarize(g, questions: list[dict]) -> dict:
                if setup == "D" else {}),
         }
     out["complete"] = all(s["judged"] == len(questions) for s in out["setups"].values())
-    if out["complete"]:
+    # The P2-GEN oracle (gold evidence page only) on the same questions, as the ceiling.
+    oracle = {r["id"]: r["verdict"] == "correct" for r in g.read_jsonl(EXP_DIR.parent / "judgements.jsonl")
+              if r.get("setup") == "oracle" and r.get("judge_version") == g.JUDGE_VERSION}
+    ids = [q["id"] for q in questions]
+    if all(i in oracle for i in ids):
+        out["oracle_correct"] = sum(oracle[i] for i in ids)
+        for setup in SETUPS:
+            ok = {r["id"] for r in rows if r["setup"] == setup and r.get("verdict") == "correct"}
+            out["setups"][setup]["vs_oracle"] = {"setup_only": sum(1 for i in ids if i in ok and not oracle[i]),
+                                                 "oracle_only": sum(1 for i in ids if oracle[i] and i not in ok)}
+    if out["complete"] and len(SETUPS) > 1:
         best = max(s["correct"] for s in out["setups"].values())
         tied = {k: s for k, s in out["setups"].items() if s["correct"] >= best - 3}
         out["winner"] = min(tied, key=lambda k: (tied[k]["confidently_wrong"], -tied[k]["correct"]))
@@ -386,10 +404,11 @@ def summarize(g, questions: list[dict]) -> dict:
 
 def run(g, deadline: float, summary_only: bool = False) -> bool:
     questions = load()
-    g.log("== results/p2_gen/exp2")
+    g.log(f"== {EXP_DIR.relative_to(EXP_DIR.parents[2])} setups {SETUPS}")
     if not summary_only:
         try:
-            run_selection(g, questions, deadline)
+            if "C" in SETUPS:
+                run_selection(g, questions, deadline)
             run_answers(g, questions, deadline)
             run_judging(g, questions, deadline)
         except Stop:

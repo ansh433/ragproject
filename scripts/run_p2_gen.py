@@ -583,6 +583,11 @@ def main() -> int:
     if exp2.exists():
         import p2_exp2  # experiment 2: re-answer, wider selector, vote (see p2_exp2.py)
         all_complete = p2_exp2.run(sys.modules[__name__], deadline, summary_only=args.summary_only) and all_complete
+    exp2_test = ROOT / "results" / "p2_gen" / "test" / "exp2" / "contexts.jsonl.gz"
+    if exp2_test.exists():
+        import p2_exp2  # final test run: only the dev winner, setup C
+        p2_exp2.configure(exp2_test.parent, ["C"])
+        all_complete = p2_exp2.run(sys.modules[__name__], deadline, summary_only=args.summary_only) and all_complete
     log("ALL DONE: every setup generated and judged" if all_complete else "not finished yet; the next run continues")
     return 0
 
