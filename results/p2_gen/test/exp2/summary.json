@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-10T23:38:40+00:00",
+  "generator": "gemini-3.5-flash-lite",
+  "judge": "openai/gpt-oss-120b",
+  "questions": 75,
+  "decision_rule": "most correct wins; within 3 questions of the best = tied; among tied, fewest confidently wrong",
+  "setups": {
+    "C": {
+      "answered": 75,
+      "judged": 75,
+      "correct": 51,
+      "accuracy": 68.0,
+      "confidently_wrong": 13,
+      "not_confirmed": 15,
+      "not_found": 6,
+      "reasked": 33,
+      "evidence_in_context": 84.0,
+      "seconds_median": 3.92,
+      "seconds_p95": 6.41,
+      "input_tokens_mean": 94997,
+      "usd_per_question": 0.0299,
+      "labels": {
+        "verified": {
+          "n": 40,
+          "correct": 31
+        },
+        "analysis": {
+          "n": 14,
+          "correct": 10
+        },
+        "not_confirmed": {
+          "n": 15,
+          "correct": 9
+        },
+        "not_found": {
+          "n": 6,
+          "correct": 1
+        }
+      },
+      "vs_oracle": {
+        "setup_only": 2,
+        "oracle_only": 14
+      }
+    }
+  },
+  "complete": true,
+  "oracle_correct": 63
+}

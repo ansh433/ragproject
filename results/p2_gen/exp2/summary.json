@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T17:38:04+00:00",
+  "updated": "2026-12-10T22:51:02+00:00",
   "generator": "gemini-3.5-flash-lite",
   "judge": "openai/gpt-oss-120b",
   "questions": 75,
@@ -36,6 +36,10 @@
           "n": 16,
           "correct": 11
         }
+      },
+      "vs_oracle": {
+        "setup_only": 5,
+        "oracle_only": 14
       }
     },
     "B": {
@@ -69,6 +73,10 @@
           "n": 10,
           "correct": 8
         }
+      },
+      "vs_oracle": {
+        "setup_only": 4,
+        "oracle_only": 11
       }
     },
     "C": {
@@ -102,6 +110,10 @@
           "n": 11,
           "correct": 10
         }
+      },
+      "vs_oracle": {
+        "setup_only": 2,
+        "oracle_only": 5
       }
     },
     "D": {
@@ -140,9 +152,14 @@
         "majority_with_B": 69,
         "majority_against_B": 1,
         "no_majority": 5
+      },
+      "vs_oracle": {
+        "setup_only": 3,
+        "oracle_only": 11
       }
     }
   },
   "complete": true,
+  "oracle_correct": 64,
   "winner": "C"
 }
