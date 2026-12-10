@@ -94,3 +94,15 @@ def test_judgement_with_support_quote_is_analysis():
     assert check_answer(good, sources)["tier"] == "analysis"
     assert check_answer(bad, sources)["tier"] == "unverified"
     assert check_answer(base, sources)["tier"] == "unverified"
+
+
+def test_calculation_inputs_written_as_plain_numbers():
+    from p2_checks import check_answer
+    sources = {"P1": "Total current assets 6,098\nTotal current liabilities 17,606\n"}
+    figs = [{"value": "6,098", "source": "P1", "quote": "Total current assets 6,098"},
+            {"value": "17,606", "source": "P1", "quote": "Total current liabilities 17,606"}]
+    base = {"answer_kind": "calculation", "answer": "0.35", "figures": figs}
+    ok = {**base, "calculation": {"formula": "a / b", "inputs": {"a": "6098", "b": "17,606"}, "result": "0.35"}}
+    bad = {**base, "calculation": {"formula": "a / b", "inputs": {"a": "6100", "b": "17,606"}, "result": "0.35"}}
+    assert check_answer(ok, sources)["tier"] == "verified"
+    assert check_answer(bad, sources)["calc"] == "input_unverified"

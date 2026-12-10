@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from config.experiment import RAGConfig
-from eval.financebench import DocInfo, Question, extract_scope, is_relevant
+from eval.financebench import DocInfo, Question, extract_scope, is_relevant, resolve_scope
 from eval.metrics.retrieval_metrics import (
     RECALL_KS,
     RankedHit,
@@ -187,7 +187,7 @@ class Runner:
         rows: list[dict[str, Any]] = []
         latencies: list[float] = []
         for question in questions:
-            where = _scope_filter(config, question, companies)
+            where = _scope_filter(config, question, companies, list(ctx.doc_info.values()))
             started = time.perf_counter()
             result = components.pipeline.query(
                 question.question,
@@ -315,10 +315,10 @@ def summarize(
     }
 
 
-def _scope_filter(config: RAGConfig, question: Question, companies: list[str]) -> dict[str, Any]:
+def _scope_filter(config: RAGConfig, question: Question, companies: list[str], docs: list[DocInfo]) -> dict[str, Any]:
     if config.query.scope == "all":
         return {}
-    return extract_scope(question.question, companies)
+    return resolve_scope(extract_scope(question.question, companies), docs)
 
 
 def _scope_contains_gold(where: dict[str, Any], question: Question, doc_info: dict[str, DocInfo]) -> bool:

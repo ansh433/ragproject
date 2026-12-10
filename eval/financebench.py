@@ -309,3 +309,23 @@ def extract_scope(question: str, companies: list[str]) -> dict[str, str | int]:
     if years:
         scope["year"] = max(years)
     return scope
+
+
+def resolve_scope(scope: dict[str, str | int], docs: list[DocInfo]) -> dict[str, str | int]:
+    """Fall back when no filing matches the company and year asked about.
+
+    A question about a year's forecast or outlook (e.g. "FY2023 production rates") is
+    answered by the previous year's filing, which the collection may hold while having
+    no filing dated that year. Then the latest earlier year of that company is used,
+    or the company alone if it has no earlier filing.
+    """
+    company, year = scope.get("company"), scope.get("year")
+    if company is None or year is None:
+        return scope
+    years = {info.year for info in docs if info.company == company}
+    if not years or year in years:
+        return scope
+    earlier = [y for y in years if y < int(year)]
+    if earlier:
+        return {**scope, "year": max(earlier)}
+    return {key: value for key, value in scope.items() if key != "year"}

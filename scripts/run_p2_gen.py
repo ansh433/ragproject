@@ -255,12 +255,13 @@ def pick_gemini_judge() -> str:
     raise SystemExit("no Gemini Flash model answered; set P2_JUDGE_MODEL or P2_JUDGE_PROVIDER=groq")
 
 
-def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int = 1500, json_output: bool = False) -> tuple[str, int]:
+def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int = 1500, json_output: bool = False,
+                temperature: float = 0.0) -> tuple[str, int]:
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise SystemExit("GEMINI_API_KEY is not set")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model or GEN_MODEL}:generateContent"
-    config: dict = {"temperature": 0.0, "maxOutputTokens": max_output}
+    config: dict = {"temperature": temperature, "maxOutputTokens": max_output}
     if json_output:
         config["responseMimeType"] = "application/json"
     body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": config}
@@ -562,6 +563,10 @@ def main() -> int:
     if exp1.exists():
         import p2_exp1  # experiment 1: baskets, cited answers, checks (see p2_exp1.py)
         all_complete = p2_exp1.run(sys.modules[__name__], deadline, summary_only=args.summary_only) and all_complete
+    exp2 = ROOT / "results" / "p2_gen" / "exp2" / "contexts.jsonl.gz"
+    if exp2.exists():
+        import p2_exp2  # experiment 2: re-answer, wider selector, vote (see p2_exp2.py)
+        all_complete = p2_exp2.run(sys.modules[__name__], deadline, summary_only=args.summary_only) and all_complete
     log("ALL DONE: every setup generated and judged" if all_complete else "not finished yet; the next run continues")
     return 0
 

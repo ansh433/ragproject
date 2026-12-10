@@ -15,7 +15,8 @@ Rules (stated in full in the experiment design):
   number  a figure's value appears in its quote: compared as numbers, absolute
           values, allowing x1000 unit steps and rounding to the value's last
           shown decimal.
-  calc    every input passes quote+number, the formula is plain arithmetic, and
+  calc    every input passes quote+number (an input written as a plain number must
+          equal such a figure), the formula is plain arithmetic, and
           code's result matches the stated one within rounding or 1%.
   support statement quotes ("support": [{"source", "quote"}]) get the quote
           rule only; they let a judgement answer show its grounds.
@@ -170,9 +171,16 @@ def check_calculation(calc: dict | None, figures: list[dict]) -> str:
     values: dict[str, float] = {}
     for name, ref in (calc.get("inputs") or {}).items():
         match = re.fullmatch(r"\s*figures\[(\d+)\]\s*", str(ref))
-        if not match or int(match.group(1)) >= len(figures):
-            return "input_unverified"
-        figure = figures[int(match.group(1))]
+        if match and int(match.group(1)) < len(figures):
+            figure = figures[int(match.group(1))]
+        else:
+            # An input written as a plain number counts if it equals a figure whose quote and number passed.
+            same = [f for f in figures if f["quote_status"] in STRONG | {"fuzzy"} and f["number_status"] == "match"
+                    and parse_number(str(f.get("value"))) is not None
+                    and value_matches(str(ref), [parse_number(str(f.get("value")))])]
+            if not same:
+                return "input_unverified"
+            figure = same[0]
         if figure["quote_status"] not in STRONG | {"fuzzy"} or figure["number_status"] != "match":
             return "input_unverified"
         number = parse_number(str(figure.get("value")))
