@@ -255,11 +255,27 @@ def pick_gemini_judge() -> str:
     raise SystemExit("no Gemini Flash model answered; set P2_JUDGE_MODEL or P2_JUDGE_PROVIDER=groq")
 
 
+# GEMINI_API_KEY, then GEMINI_API_KEY_2, _3, ...: when one key's daily quota is spent,
+# generation moves on to the next (a key from another Google Cloud project has its own quota).
+GEMINI_KEYS = [k for k in [os.environ.get("GEMINI_API_KEY")] + [os.environ.get(f"GEMINI_API_KEY_{i}") for i in range(2, 10)] if k]
+
+
 def call_gemini(prompt: str, limiter: Limiter, model: str = "", max_output: int = 1500, json_output: bool = False,
                 temperature: float = 0.0) -> tuple[str, int]:
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
+    if not GEMINI_KEYS:
         raise SystemExit("GEMINI_API_KEY is not set")
+    while True:
+        try:
+            return call_gemini_with_key(prompt, limiter, GEMINI_KEYS[0], model, max_output, json_output, temperature)
+        except DailyQuotaExhausted:
+            GEMINI_KEYS.pop(0)
+            if not GEMINI_KEYS:
+                raise
+            log(f"gemini key spent for today; {len(GEMINI_KEYS)} key(s) left")
+
+
+def call_gemini_with_key(prompt: str, limiter: Limiter, key: str, model: str, max_output: int, json_output: bool,
+                         temperature: float) -> tuple[str, int]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model or GEN_MODEL}:generateContent"
     config: dict = {"temperature": temperature, "maxOutputTokens": max_output}
     if json_output:
