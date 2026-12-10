@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+*.pyc
+data
+runs
+results
+notebooks
+kaggle
+.env
+*.md
+!README.md
