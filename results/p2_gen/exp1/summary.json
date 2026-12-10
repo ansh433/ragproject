@@ -1,75 +1,179 @@
 {
-  "updated": "2026-12-10T00:59:21+00:00",
+  "updated": "2026-12-10T09:39:14+00:00",
   "generator": "gemini-3.5-flash-lite",
   "judge": "openai/gpt-oss-120b",
   "questions": 75,
   "setups": {
     "t20": {
-      "generated": 0,
-      "judged": 0,
-      "accuracy": null,
-      "coverage": null,
-      "accuracy_answered": null,
-      "evidence_in_context": null,
-      "accuracy_evidence_in": null,
-      "accuracy_evidence_out": null,
-      "seconds_median": null,
-      "seconds_p95": null,
-      "input_tokens_mean": null,
-      "output_tokens_mean": null,
-      "usd_per_question": null,
-      "tiers": {}
+      "generated": 75,
+      "judged": 75,
+      "accuracy": 62.7,
+      "coverage": 78.7,
+      "accuracy_answered": 78.0,
+      "evidence_in_context": 70.7,
+      "accuracy_evidence_in": 69.8,
+      "accuracy_evidence_out": 45.5,
+      "seconds_median": 1.55,
+      "seconds_p95": 2.34,
+      "input_tokens_mean": 9777,
+      "output_tokens_mean": 303,
+      "usd_per_question": 0.00369,
+      "tiers": {
+        "unverified": {
+          "n": 3,
+          "correct": 2,
+          "accuracy": 66.7
+        },
+        "analysis": {
+          "n": 15,
+          "correct": 9,
+          "accuracy": 60.0
+        },
+        "not_found": {
+          "n": 16,
+          "correct": 1,
+          "accuracy": 6.2
+        },
+        "verified": {
+          "n": 22,
+          "correct": 19,
+          "accuracy": 86.4
+        },
+        "needs_check": {
+          "n": 19,
+          "correct": 16,
+          "accuracy": 84.2
+        }
+      }
     },
     "t50": {
-      "generated": 0,
-      "judged": 0,
-      "accuracy": null,
-      "coverage": null,
-      "accuracy_answered": null,
-      "evidence_in_context": null,
-      "accuracy_evidence_in": null,
-      "accuracy_evidence_out": null,
-      "seconds_median": null,
-      "seconds_p95": null,
-      "input_tokens_mean": null,
-      "output_tokens_mean": null,
-      "usd_per_question": null,
-      "tiers": {}
+      "generated": 75,
+      "judged": 75,
+      "accuracy": 73.3,
+      "coverage": 89.3,
+      "accuracy_answered": 80.6,
+      "evidence_in_context": 85.3,
+      "accuracy_evidence_in": 76.6,
+      "accuracy_evidence_out": 54.5,
+      "seconds_median": 1.9,
+      "seconds_p95": 2.81,
+      "input_tokens_mean": 23117,
+      "output_tokens_mean": 344,
+      "usd_per_question": 0.0078,
+      "tiers": {
+        "verified": {
+          "n": 22,
+          "correct": 19,
+          "accuracy": 86.4
+        },
+        "unverified": {
+          "n": 6,
+          "correct": 4,
+          "accuracy": 66.7
+        },
+        "not_found": {
+          "n": 8,
+          "correct": 1,
+          "accuracy": 12.5
+        },
+        "analysis": {
+          "n": 16,
+          "correct": 11,
+          "accuracy": 68.8
+        },
+        "needs_check": {
+          "n": 23,
+          "correct": 20,
+          "accuracy": 87.0
+        }
+      }
     },
     "p20": {
-      "generated": 0,
-      "judged": 0,
-      "accuracy": null,
-      "coverage": null,
-      "accuracy_answered": null,
-      "evidence_in_context": null,
-      "accuracy_evidence_in": null,
-      "accuracy_evidence_out": null,
-      "seconds_median": null,
-      "seconds_p95": null,
-      "input_tokens_mean": null,
-      "output_tokens_mean": null,
-      "usd_per_question": null,
-      "tiers": {}
+      "generated": 75,
+      "judged": 75,
+      "accuracy": 66.7,
+      "coverage": 84.0,
+      "accuracy_answered": 77.8,
+      "evidence_in_context": 70.7,
+      "accuracy_evidence_in": 77.4,
+      "accuracy_evidence_out": 40.9,
+      "seconds_median": 1.81,
+      "seconds_p95": 2.73,
+      "input_tokens_mean": 21062,
+      "output_tokens_mean": 328,
+      "usd_per_question": 0.00714,
+      "tiers": {
+        "analysis": {
+          "n": 16,
+          "correct": 10,
+          "accuracy": 62.5
+        },
+        "unverified": {
+          "n": 3,
+          "correct": 3,
+          "accuracy": 100.0
+        },
+        "not_found": {
+          "n": 12,
+          "correct": 1,
+          "accuracy": 8.3
+        },
+        "verified": {
+          "n": 24,
+          "correct": 20,
+          "accuracy": 83.3
+        },
+        "needs_check": {
+          "n": 20,
+          "correct": 16,
+          "accuracy": 80.0
+        }
+      }
     },
     "s50": {
-      "generated": 0,
-      "judged": 0,
-      "accuracy": null,
-      "coverage": null,
-      "accuracy_answered": null,
-      "evidence_in_context": null,
-      "accuracy_evidence_in": null,
-      "accuracy_evidence_out": null,
-      "seconds_median": null,
-      "seconds_p95": null,
-      "input_tokens_mean": null,
-      "output_tokens_mean": null,
-      "usd_per_question": null,
-      "tiers": {},
-      "selector_kept_mean": null,
-      "selector_kept_none": 0
+      "generated": 75,
+      "judged": 75,
+      "accuracy": 72.0,
+      "coverage": 89.3,
+      "accuracy_answered": 79.1,
+      "evidence_in_context": 76.0,
+      "accuracy_evidence_in": 80.7,
+      "accuracy_evidence_out": 44.4,
+      "seconds_median": 2.48,
+      "seconds_p95": 3.74,
+      "input_tokens_mean": 25673,
+      "output_tokens_mean": 338,
+      "usd_per_question": 0.00855,
+      "tiers": {
+        "needs_check": {
+          "n": 26,
+          "correct": 20,
+          "accuracy": 76.9
+        },
+        "not_found": {
+          "n": 8,
+          "correct": 1,
+          "accuracy": 12.5
+        },
+        "analysis": {
+          "n": 14,
+          "correct": 10,
+          "accuracy": 71.4
+        },
+        "verified": {
+          "n": 23,
+          "correct": 20,
+          "accuracy": 87.0
+        },
+        "unverified": {
+          "n": 4,
+          "correct": 3,
+          "accuracy": 75.0
+        }
+      },
+      "selector_kept_mean": 1.9,
+      "selector_kept_none": 3
     }
   },
-  "complete": false
+  "complete": true
 }
