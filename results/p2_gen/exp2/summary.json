@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T14:57:36+00:00",
+  "updated": "2026-12-10T17:38:04+00:00",
   "generator": "gemini-3.5-flash-lite",
   "judge": "openai/gpt-oss-120b",
   "questions": 75,
@@ -39,58 +39,110 @@
       }
     },
     "B": {
-      "answered": 44,
-      "judged": 0,
-      "correct": 0,
-      "accuracy": null,
-      "confidently_wrong": 0,
-      "not_confirmed": 0,
-      "not_found": 0,
-      "reasked": 16,
-      "evidence_in_context": 81.8,
-      "seconds_median": 5.46,
-      "seconds_p95": 23.94,
-      "input_tokens_mean": 32042,
-      "usd_per_question": 0.01071,
-      "labels": {}
+      "answered": 75,
+      "judged": 75,
+      "correct": 57,
+      "accuracy": 76.0,
+      "confidently_wrong": 11,
+      "not_confirmed": 10,
+      "not_found": 7,
+      "reasked": 26,
+      "evidence_in_context": 86.7,
+      "seconds_median": 4.23,
+      "seconds_p95": 22.59,
+      "input_tokens_mean": 31884,
+      "usd_per_question": 0.01072,
+      "labels": {
+        "verified": {
+          "n": 37,
+          "correct": 31
+        },
+        "not_found": {
+          "n": 7,
+          "correct": 2
+        },
+        "analysis": {
+          "n": 21,
+          "correct": 16
+        },
+        "not_confirmed": {
+          "n": 10,
+          "correct": 8
+        }
+      }
     },
     "C": {
-      "answered": 0,
-      "judged": 0,
-      "correct": 0,
-      "accuracy": null,
-      "confidently_wrong": 0,
-      "not_confirmed": 0,
-      "not_found": 0,
-      "reasked": 0,
-      "evidence_in_context": null,
-      "seconds_median": null,
-      "seconds_p95": null,
-      "input_tokens_mean": null,
-      "usd_per_question": null,
-      "labels": {}
+      "answered": 75,
+      "judged": 75,
+      "correct": 61,
+      "accuracy": 81.3,
+      "confidently_wrong": 11,
+      "not_confirmed": 11,
+      "not_found": 3,
+      "reasked": 27,
+      "evidence_in_context": 90.7,
+      "seconds_median": 12.99,
+      "seconds_p95": 38.27,
+      "input_tokens_mean": 93185,
+      "usd_per_question": 0.02928,
+      "labels": {
+        "verified": {
+          "n": 41,
+          "correct": 35
+        },
+        "not_found": {
+          "n": 3,
+          "correct": 1
+        },
+        "analysis": {
+          "n": 20,
+          "correct": 15
+        },
+        "not_confirmed": {
+          "n": 11,
+          "correct": 10
+        }
+      }
     },
     "D": {
-      "answered": 0,
-      "judged": 0,
-      "correct": 0,
-      "accuracy": null,
-      "confidently_wrong": 0,
-      "not_confirmed": 0,
-      "not_found": 0,
-      "reasked": 0,
-      "evidence_in_context": null,
-      "seconds_median": null,
-      "seconds_p95": null,
-      "input_tokens_mean": null,
-      "usd_per_question": null,
-      "labels": {},
+      "answered": 75,
+      "judged": 75,
+      "correct": 56,
+      "accuracy": 74.7,
+      "confidently_wrong": 9,
+      "not_confirmed": 15,
+      "not_found": 6,
+      "reasked": 25,
+      "evidence_in_context": 86.7,
+      "seconds_median": 14.37,
+      "seconds_p95": 36.81,
+      "input_tokens_mean": 78841,
+      "usd_per_question": 0.02654,
+      "labels": {
+        "verified": {
+          "n": 34,
+          "correct": 30
+        },
+        "not_confirmed": {
+          "n": 15,
+          "correct": 10
+        },
+        "analysis": {
+          "n": 20,
+          "correct": 15
+        },
+        "not_found": {
+          "n": 6,
+          "correct": 1
+        }
+      },
       "votes": {
-        "majority_with_B": 0,
-        "majority_against_B": 0,
-        "no_majority": 0
+        "majority_with_B": 69,
+        "majority_against_B": 1,
+        "no_majority": 5
       }
     }
   },
-  "complete": false
+  "complete": true,
+  "winner": "C"
 }
