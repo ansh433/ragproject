@@ -32,7 +32,7 @@ SELECTIONS = EXP_DIR / "selections.jsonl"
 GENERATIONS = EXP_DIR / "generations.jsonl"
 JUDGEMENTS = EXP_DIR / "judgements.jsonl"
 SETUPS = ["t20", "t50", "p20", "s50"]
-PROMPT_VERSION = "E1"
+PROMPT_VERSION = "E2"  # E2: support quotes for statements; E1 answers (14) were discarded
 SELECT_CAP = 10
 SEARCH_SECONDS = 0.4  # measured median of the whole-scope semantic search (P1-RERANK)
 PRICE_IN, PRICE_OUT = 0.30, 2.50  # USD per 1M tokens, Gemini 3.5 Flash-Lite list price (third-party trackers)
@@ -63,6 +63,7 @@ Return JSON only, with the fields in this order:
   "figures": [{{"value": "the number as used, e.g. 1,577", "unit": "e.g. USD millions, %",
                "source": "source id, e.g. P3 or C12",
                "quote": "words copied exactly from that source that contain the number (max 40 words); for a table row, the row label and the number"}}],
+  "support": [{{"source": "source id", "quote": "a sentence copied exactly from that source that supports the answer (max 40 words)"}}],
   "calculation": {{"formula": "arithmetic on letters, e.g. (a - b) / b * 100",
                   "inputs": {{"a": "figures[0]", "b": "figures[1]"}},
                   "result": "the result as written in the answer"}}
@@ -70,9 +71,10 @@ Return JSON only, with the fields in this order:
 Rules:
 - answer_kind: "figure" for a number read directly from a source; "calculation" for a number you computed; "judgement" for a conclusion or assessment; "not_found" if the sources do not contain what is needed.
 - List every figure the answer relies on, each with its exact quote. Never use a number that is not in the sources.
+- "support" holds the statements (not figures) the answer relies on, copied exactly; required for a judgement, otherwise [] if none.
 - "calculation" is required for answer_kind "calculation" and null otherwise.
 - You may use general financial knowledge to interpret figures (for example which metrics suit a bank), but not to supply them.
-- For not_found, set "answer" to say what is missing, "figures" to [] and "calculation" to null."""
+- For not_found, set "answer" to say what is missing, "figures" and "support" to [] and "calculation" to null."""
 
 
 def load() -> list[dict]:
@@ -197,7 +199,7 @@ def run_generation(g, questions: list[dict], deadline: float) -> bool:
         calls = list(selection["calls"]) if selection else []
         if not sources:  # nothing retrieved, or the selector kept nothing: abstain without a call
             raw, parsed = "", {"answer_kind": "not_found", "answer": "The sources do not contain this information.",
-                               "figures": [], "calculation": None}
+                               "figures": [], "support": [], "calculation": None}
         else:
             prompt = ANSWER_PROMPT.format(sources=block, question=q["question"])
             try:

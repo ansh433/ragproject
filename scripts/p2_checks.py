@@ -3,18 +3,22 @@
 The answer prompt asks for JSON:
   {"working": ..., "answer_kind": "figure|calculation|judgement|not_found",
    "answer": ..., "figures": [{"value", "unit", "source", "quote"}],
+   "support": [{"source", "quote"}],
    "calculation": {"formula", "inputs": {"a": "figures[0]", ...}, "result"} | null}
 
 Rules (stated in full in the experiment design):
   quote   the quote exists in its cited source: exact after normalising, else a
           sliding-window fuzzy match >= 0.92, else a table row holding the
-          quote's label words and numbers on one line; quotes under 15
+          quote's label words and numbers on one line (four-digit years
+          1990-2039 are left out there, as they sit in column headers); quotes under 15
           characters or made only of numbers are too short to count.
   number  a figure's value appears in its quote: compared as numbers, absolute
           values, allowing x1000 unit steps and rounding to the value's last
           shown decimal.
   calc    every input passes quote+number, the formula is plain arithmetic, and
           code's result matches the stated one within rounding or 1%.
+  support statement quotes ("support": [{"source", "quote"}]) get the quote
+          rule only; they let a judgement answer show its grounds.
   tier    verified / analysis / needs_check / unverified / not_found.
 """
 
@@ -86,6 +90,10 @@ def _label_words(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z][a-z&'-]{2,}", normalise(text))]
 
 
+def _is_year(n: float, token: str) -> bool:
+    return re.fullmatch(r"\d{4}", token.strip()) is not None and 1990 <= n <= 2039
+
+
 def find_quote(quote: str, source: str) -> tuple[str, float]:
     """exact | fuzzy | row_match | missing | too_short, with a similarity score."""
     q = normalise(quote)
@@ -104,7 +112,9 @@ def find_quote(quote: str, source: str) -> tuple[str, float]:
         if best >= FUZZY_BAR:
             return "fuzzy", round(best, 3)
     # Table rows: the quote's words and numbers on one line of the source.
-    words, nums = _label_words(quote), numbers_in(quote)
+    words = _label_words(quote)
+    nums = [parse_number(t) for t in _NUM.findall(normalise(quote)) if not _is_year(parse_number(t) or 0, t)]
+    nums = [n for n in nums if n is not None]
     if words and nums:
         for line in str(source).splitlines():
             line_norm = normalise(line)
@@ -188,19 +198,21 @@ def check_answer(parsed: dict | None, sources: dict[str, str]) -> dict:
     if kind == "not_found":
         return {"tier": "not_found", "reason": "model abstained", "figures": [], "calc": None}
     figures = [check_figure(f, sources) for f in (parsed.get("figures") or []) if isinstance(f, dict)]
-    real = [f for f in figures if f["quote_status"] in STRONG | {"fuzzy"}]
+    support = [check_figure({"source": f.get("source"), "quote": f.get("quote"), "value": None}, sources)
+               for f in (parsed.get("support") or []) if isinstance(f, dict)]
+    real = [f for f in figures + support if f["quote_status"] in STRONG | {"fuzzy"}]
     if not real:
-        return {"tier": "unverified", "reason": "no quote found in the sources", "figures": figures, "calc": None}
+        return {"tier": "unverified", "reason": "no quote found in the sources", "figures": figures + support, "calc": None}
     calc = check_calculation(parsed.get("calculation"), figures) if (kind == "calculation" or parsed.get("calculation")) else None
 
     problems = []
-    if any(f["quote_status"] not in STRONG for f in figures):
+    if any(f["quote_status"] not in STRONG for f in figures + support):
         problems.append("a quote is weak or missing")
     if any(f["number_status"] not in {"match", "n/a"} for f in figures):
         problems.append("a figure is not in its quote")
     if calc is not None and calc != "recomputed":
         problems.append(f"calculation: {calc}")
     if problems:
-        return {"tier": "needs_check", "reason": "; ".join(problems), "figures": figures, "calc": calc}
+        return {"tier": "needs_check", "reason": "; ".join(problems), "figures": figures + support, "calc": calc}
     return {"tier": "analysis" if kind == "judgement" else "verified", "reason": "all checks passed",
-            "figures": figures, "calc": calc}
+            "figures": figures + support, "calc": calc}

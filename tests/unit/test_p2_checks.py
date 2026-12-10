@@ -76,3 +76,21 @@ def test_tiers():
 
     assert check_answer({"answer_kind": "not_found", "answer": "NOT_FOUND"}, SOURCES)["tier"] == "not_found"
     assert check_answer(None, SOURCES)["tier"] == "unverified"
+
+
+def test_row_match_ignores_header_years():
+    from p2_checks import find_quote
+    source = "Segment results 2022 2021\nConsumer & Community Banking Net income/(loss) 3,100 4,800\n"
+    assert find_quote("Consumer & Community Banking Net income/(loss) 2022: 3,100", source)[0] == "row_match"
+    assert find_quote("Consumer & Community Banking Net income/(loss) 2022: 3,900", source)[0] == "missing"
+
+
+def test_judgement_with_support_quote_is_analysis():
+    from p2_checks import check_answer
+    sources = {"P1": "Our business depends on commercial airlines, which have historically been cyclical."}
+    base = {"answer_kind": "judgement", "answer": "Yes, cyclical.", "figures": [], "calculation": None}
+    good = {**base, "support": [{"source": "P1", "quote": "commercial airlines, which have historically been cyclical"}]}
+    bad = {**base, "support": [{"source": "P1", "quote": "airline demand has never been cyclical at all"}]}
+    assert check_answer(good, sources)["tier"] == "analysis"
+    assert check_answer(bad, sources)["tier"] == "unverified"
+    assert check_answer(base, sources)["tier"] == "unverified"

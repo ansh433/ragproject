@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-10T00:45:07+00:00",
+  "updated": "2026-12-10T00:59:21+00:00",
   "generator": "gemini-3.5-flash-lite",
   "judge": "openai/gpt-oss-120b",
   "questions": 75,
   "setups": {
     "t20": {
-      "generated": 14,
+      "generated": 0,
       "judged": 0,
       "accuracy": null,
       "coverage": null,
       "accuracy_answered": null,
-      "evidence_in_context": 42.9,
+      "evidence_in_context": null,
       "accuracy_evidence_in": null,
       "accuracy_evidence_out": null,
-      "seconds_median": 1.42,
-      "seconds_p95": 1.96,
-      "input_tokens_mean": 8231,
-      "output_tokens_mean": 231,
-      "usd_per_question": 0.00305,
+      "seconds_median": null,
+      "seconds_p95": null,
+      "input_tokens_mean": null,
+      "output_tokens_mean": null,
+      "usd_per_question": null,
       "tiers": {}
     },
     "t50": {
