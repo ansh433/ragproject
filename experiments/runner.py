@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from config.experiment import RAGConfig
-from eval.financebench import DocInfo, Question, extract_scope, is_relevant
+from eval.financebench import DocInfo, Question, extract_scope, is_relevant, resolve_scope
 from eval.metrics.retrieval_metrics import (
     RECALL_KS,
     RankedHit,
@@ -32,7 +32,7 @@ Log = Callable[[str], None]
 RETRIEVAL_METRIC_KEYS = (
     [f"evidence_recall@{k}" for k in RECALL_KS]
     + [f"page_hit@{k}" for k in RECALL_KS]
-    + ["mrr", "ndcg@10", "context_precision@final", "evidence_recall@final"]
+    + ["mrr", "ndcg@10", "context_precision@final", "evidence_recall@final", "evidence_recall@net"]
 )
 # Generation stage: 1 generator call per answered question + judge calls
 # (answer_correctness, faithfulness, answer_relevance).
@@ -187,7 +187,7 @@ class Runner:
         rows: list[dict[str, Any]] = []
         latencies: list[float] = []
         for question in questions:
-            where = _scope_filter(config, question, companies)
+            where = _scope_filter(config, question, companies, list(ctx.doc_info.values()))
             started = time.perf_counter()
             result = components.pipeline.query(
                 question.question,
@@ -273,7 +273,8 @@ def score_question(question: Question, candidates, *, final_k: int) -> dict[str,
             "relevant": any(flags),
             "relevant_to": list(flags),
             "page_hit": page_hit,
-            "text": chunk.text[:400],
+            # big nets: keep previews only where they get read
+            **({"text": chunk.text[:400]} if candidate.rank <= 20 or any(flags) else {}),
         })
 
     return {
@@ -314,10 +315,10 @@ def summarize(
     }
 
 
-def _scope_filter(config: RAGConfig, question: Question, companies: list[str]) -> dict[str, Any]:
+def _scope_filter(config: RAGConfig, question: Question, companies: list[str], docs: list[DocInfo]) -> dict[str, Any]:
     if config.query.scope == "all":
         return {}
-    return extract_scope(question.question, companies)
+    return resolve_scope(extract_scope(question.question, companies), docs)
 
 
 def _scope_contains_gold(where: dict[str, Any], question: Question, doc_info: dict[str, DocInfo]) -> bool:
