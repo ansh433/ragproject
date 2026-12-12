@@ -85,3 +85,13 @@ def test_every_pdf_has_metadata_and_every_evidence_doc_exists() -> None:
     pdfs = {path.stem for path in (FINANCEBENCH_DIR / "pdfs").glob("*.pdf")}
     assert pdfs <= set(info)
     assert {e.doc_name for q in load_questions() for e in q.evidence} <= pdfs
+
+
+def test_resolve_scope_falls_back_to_latest_earlier_year():
+    from eval.financebench import DocInfo, resolve_scope
+    docs = [DocInfo("BOEING_2022_10K", "Boeing", "10k", 2022), DocInfo("BOEING_2018_10K", "Boeing", "10k", 2018),
+            DocInfo("3M_2023Q2_10Q", "3M", "10q", 2023)]
+    assert resolve_scope({"company": "Boeing", "year": 2023}, docs) == {"company": "Boeing", "year": 2022}
+    assert resolve_scope({"company": "Boeing", "year": 2022}, docs) == {"company": "Boeing", "year": 2022}
+    assert resolve_scope({"company": "Boeing", "year": 2010}, docs) == {"company": "Boeing"}
+    assert resolve_scope({"company": "3M"}, docs) == {"company": "3M"}

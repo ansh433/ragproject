@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filing Q&amp;A</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5f6b7a; --line:#dde2e8; --bg:#f6f7f9; --card:#fff; --accent:#2457d6;
+          --ok:#1f7a4d; --ok-bg:#e6f4ec; --info:#2457d6; --info-bg:#e8eefc; --warn:#9a5b00; --warn-bg:#fdf1dc;
+          --none:#5f6b7a; --none-bg:#eef0f3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  label { font-size: 13px; color: var(--muted); display:block; margin-bottom: 4px; }
+  .row { display:flex; gap:12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .row > div { flex: 1 1 160px; }
+  select, input, textarea, button { font: inherit; }
+  select, input, textarea { width:100%; padding: 8px 10px; border:1px solid var(--line); border-radius: 8px; background:#fff; color:var(--ink); }
+  textarea { min-height: 70px; resize: vertical; }
+  button { background: var(--accent); color:#fff; border:0; border-radius: 8px; padding: 9px 18px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor: default; }
+  .steps { list-style:none; padding:0; margin: 0; color: var(--muted); font-size: 14px; }
+  .steps li::before { content: "✓ "; color: var(--ok); }
+  .badge { display:inline-block; font-size: 13px; font-weight:600; padding: 3px 10px; border-radius: 999px; }
+  .verified { color:var(--ok); background:var(--ok-bg); } .analysis { color:var(--info); background:var(--info-bg); }
+  .not_confirmed { color:var(--warn); background:var(--warn-bg); } .not_found { color:var(--none); background:var(--none-bg); }
+  .answer { font-size: 17px; margin: 12px 0 6px; }
+  .note { color: var(--muted); font-size: 13px; }
+  .cite { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; }
+  .cite q { display:block; color: var(--ink); margin: 2px 0; }
+  .cite a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .check { font-size: 12px; margin-left: 6px; }
+  .yes { color: var(--ok); } .no { color: var(--warn); }
+  table { border-collapse: collapse; font-size: 13px; width:100%; }
+  td { padding: 3px 8px 3px 0; color: var(--muted); } td:last-child { color: var(--ink); text-align:right; font-variant-numeric: tabular-nums; }
+  .error { color: #a12a2a; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Filing Q&amp;A</h1>
+  <p class="sub">Ask about a company's SEC filings. Every figure is quoted from its page and checked by code.</p>
+
+  <form class="card" id="form">
+    <div class="row">
+      <div><label for="company">Company</label><select id="company"><option value="">From the question</option></select></div>
+      <div><label for="year">Year</label><select id="year"><option value="">From the question</option></select></div>
+      <div><label for="key">API key (if required)</label><input id="key" type="password" autocomplete="off"></div>
+    </div>
+    <label for="question">Question</label>
+    <textarea id="question" required maxlength="500" placeholder="What is 3M's FY2018 capital expenditure in USD millions?"></textarea>
+    <div style="margin-top:12px"><button id="ask" type="submit">Ask</button></div>
+  </form>
+
+  <div class="card" id="progress" hidden><ul class="steps" id="steps"></ul></div>
+  <div class="card" id="result" hidden></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const labelName = {verified:"Verified", analysis:"Analysis", not_confirmed:"Not confirmed", not_found:"Not found"};
+$("key").value = localStorage.getItem("apiKey") || "";
+let companies = [];
+
+async function loadCompanies() {
+  const r = await fetch("/companies", {headers: {"X-API-Key": $("key").value}});
+  if (!r.ok) return;
+  companies = await r.json();
+  $("company").innerHTML = '<option value="">From the question</option>' +
+    companies.map(c => `<option>${esc(c.company)}</option>`).join("");
+}
+$("company").onchange = () => {
+  const c = companies.find(x => x.company === $("company").value);
+  $("year").innerHTML = '<option value="">From the question</option>' +
+    (c ? c.years.map(y => `<option>${y}</option>`).join("") : "");
+};
+$("key").onchange = () => { localStorage.setItem("apiKey", $("key").value); loadCompanies(); };
+
+function step(text) { const li = document.createElement("li"); li.textContent = text; $("steps").appendChild(li); }
+
+function show(a) {
+  const key = $("key").value ? `?key=${encodeURIComponent($("key").value)}` : "";
+  const cites = a.citations.map(c => `
+    <div class="cite">
+      ${c.doc_name ? `<a href="/pdf/${esc(c.doc_name)}${key}#page=${c.page}" target="_blank" rel="noopener">${esc(c.doc_name)}, page ${c.page}</a>` : esc(c.source)}
+      ${c.value ? ` · <b>${esc(c.value)}</b> ${esc(c.unit || "")}` : ""}
+      <span class="check ${c.quote_found ? "yes" : "no"}">${c.quote_found ? "quote found on page" : "quote not found"}</span>
+      ${c.value ? `<span class="check ${c.number_in_quote ? "yes" : "no"}">${c.number_in_quote ? "number in quote" : "number not in quote"}</span>` : ""}
+      <q>${esc(c.quote)}</q>
+    </div>`).join("");
+  const calc = a.calculation ? `<p class="note">Calculation: ${esc(a.calculation.formula)} = ${esc(a.calculation.result)}
+      (${a.calculation.status === "recomputed" ? "recomputed by code" : esc(a.calculation.status)})</p>` : "";
+  const t = a.trace || {};
+  const rows = (t.steps || []).map(s => `<tr><td>${esc(s.step)}</td><td>${s.seconds.toFixed(2)} s</td></tr>`).join("");
+  $("result").innerHTML = `
+    <span class="badge ${a.label}">${labelName[a.label]}</span> ${a.cached ? '<span class="note">from cache</span>' : ""}
+    <p class="answer">${esc(a.answer)}</p>
+    <p class="note">${esc(a.label_text)}. Searched: ${a.filings.map(esc).join(", ")}</p>
+    ${calc}${cites}
+    <details><summary>Trace ${esc(t.trace_id || "")}</summary>
+      <table>${rows}
+        <tr><td>total</td><td>${(t.total_seconds || 0).toFixed(2)} s</td></tr>
+        <tr><td>model calls</td><td>${t.llm_calls ?? 0}</td></tr>
+        <tr><td>tokens in / out</td><td>${t.input_tokens ?? 0} / ${t.output_tokens ?? 0}</td></tr>
+        <tr><td>cost</td><td>$${(t.cost_usd || 0).toFixed(4)}</td></tr></table></details>`;
+  $("result").hidden = false;
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("ask").disabled = true; $("steps").innerHTML = ""; $("progress").hidden = false; $("result").hidden = true;
+  const body = {question: $("question").value, company: $("company").value || null,
+                year: $("year").value ? Number($("year").value) : null};
+  try {
+    const r = await fetch("/query/stream", {method: "POST",
+      headers: {"Content-Type": "application/json", "X-API-Key": $("key").value}, body: JSON.stringify(body)});
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(typeof d.detail === "string" ? d.detail : `HTTP ${r.status}`); }
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const ev = JSON.parse(buf.slice(0, i).replace(/^data: /, "")); buf = buf.slice(i + 2);
+        if (ev.type === "scope") step(`Scope: ${ev.scope.company}${ev.scope.year ? " " + ev.scope.year : ""} (${ev.filings.length} filing${ev.filings.length > 1 ? "s" : ""})`);
+        else if (ev.type === "indexing") step(`Indexing ${ev.filings.join(", ")} (first time only)`);
+        else if (ev.type === "retrieved") step(`Ranked ${ev.chunks} passages`);
+        else if (ev.type === "selected") step(`Picked ${ev.passages} passages on ${ev.pages} pages`);
+        else if (ev.type === "rechecking") step(`A check failed (${ev.reason}); asking again`);
+        else if (ev.type === "answer") { step("Answered and checked"); show(ev); }
+        else if (ev.type === "error") throw new Error(ev.detail);
+      }
+    }
+  } catch (err) {
+    $("result").innerHTML = `<p class="error">${esc(err.message)}</p>`; $("result").hidden = false;
+  } finally { $("ask").disabled = false; }
+};
+loadCompanies();
+</script>
+</body>
+</html>
