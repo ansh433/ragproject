@@ -24,6 +24,8 @@
   header select { max-width: 200px; }
   header .spacer { flex: 1; }
   header input { width: 150px; }
+  header .pickers { display: contents; }
+  header #key { order: 1; } header #health { order: 2; }  /* key sits beside the status on wide screens */
   #health { font-size: 12px; white-space: nowrap; }
   #health::before { content: "●"; margin-right: 5px; color: var(--muted); }
   #health.up::before { color: var(--ok); } #health.down::before { color: var(--err); }
@@ -53,45 +55,63 @@
   .result .head { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
   .result .body { overflow: auto; padding: 4px 14px; }
   .result .foot { border-top: 1px solid var(--line); padding: 6px 14px; font-size: 12px; color: var(--muted);
-                  display: flex; gap: 14px; flex-wrap: wrap; }
+                  display: flex; gap: 14px; white-space: nowrap; overflow: hidden; }
+  .result .foot .trace { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
   .verified { color: var(--ok); background: var(--ok-bg); } .analysis { color: var(--accent); background: var(--accent-bg); }
   .not_confirmed { color: var(--warn); background: var(--warn-bg); } .not_found { color: var(--muted); background: var(--none-bg); }
-  .answer { font-size: 16px; margin: 8px 0 4px; max-height: 9.5em; overflow: auto; }
+  .answer { font-size: 16px; margin: 8px 0 4px; max-height: min(calc(1.45em * 6), 24vh); overflow: auto; overflow-wrap: anywhere; }
   .note { color: var(--muted); font-size: 12px; margin: 2px 0; }
   .cite { padding: 8px 8px; margin: 0 -8px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
   .cite:hover { background: #f7f9fc; } .cite.on { background: var(--accent-bg); }
   .cite .where { font-weight: 600; color: var(--accent); }
-  .cite q { display: block; font-size: 13px; margin-top: 3px; quotes: "“" "”"; }
-  .chk { font-size: 11px; margin-left: 6px; } .yes { color: var(--ok); } .no { color: var(--warn); }
-  .empty { padding: 18px 14px; color: var(--muted); }
+  .cite q { display: block; font-size: 13px; margin-top: 3px; quotes: "“" "”"; overflow-wrap: anywhere; }
+  .chk { font-size: 11px; margin-left: 6px; white-space: nowrap; } .yes { color: var(--ok); } .no { color: var(--warn); }
+  .empty { padding: 18px 14px; color: var(--muted); overflow: auto; }
+  .result > .empty, .result > .error { grid-row: 1 / -1; min-height: 0; }
   .empty b { color: var(--ink); }
   .ex { display: block; text-align: left; width: 100%; background: none; color: var(--accent); font-weight: 400;
         padding: 5px 0; border-radius: 0; border-bottom: 1px dashed var(--line); }
   .error { color: var(--err); padding: 14px; }
 
   /* viewer */
-  .tabs { display: flex; gap: 4px; padding: 6px 8px; overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--line); min-height: 38px; align-items: center; }
+  .tabbar { display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--card); border-bottom: 1px solid var(--line); min-height: 38px; min-width: 0; }
+  .tabs { display: flex; gap: 4px; padding: 6px 0; overflow-x: auto; flex: 1; min-width: 0; align-items: center; scrollbar-width: thin; }
   .tabs button { background: var(--none-bg); color: var(--ink); font-weight: 500; font-size: 12px; padding: 4px 10px; white-space: nowrap; }
   .tabs button.on { background: var(--accent); color: #fff; }
-  .tabs a { margin-left: auto; font-size: 12px; color: var(--accent); white-space: nowrap; text-decoration: none; padding: 0 4px; }
+  .tabbar a { flex: none; font-size: 12px; color: var(--accent); white-space: nowrap; text-decoration: none; padding: 0 4px; }
   iframe { width: 100%; height: 100%; border: 0; background: #e9ecf1; }
   .placeholder { display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; }
 
+  /* narrow screens: one column, still one screen. Phone browsers cannot show a PDF inside the page,
+     so the viewer becomes a strip of cited pages that open the filing in a new tab. */
   @media (max-width: 860px) {
-    html, body { overflow: auto; }
-    .panes { grid-template-columns: 1fr; grid-template-rows: auto 70vh; }
-    header { flex-wrap: wrap; }
+    .panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .left { border-right: 0; padding: 10px; }
+    .right { grid-template-rows: auto; border-top: 1px solid var(--line); }
+    .right .placeholder, .right iframe { display: none !important; }
+    .tabbar { border-bottom: 0; }
+  }
+  @media (max-width: 600px) {
+    header { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 8px 10px; }
+    header .spacer { display: none; }
+    header .pickers { display: grid; grid-template-columns: 1.4fr 1fr .9fr; gap: 6px; grid-column: 1 / -1; grid-row: 2; }
+    header select, header input { width: 100%; max-width: none; min-width: 0; }
+    #health { justify-self: end; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+    form textarea { height: 48px; }
+    .answer { font-size: 15px; }
   }
 </style>
 </head>
 <body>
 <header>
   <h1>Filing Q&amp;A</h1>
-  <select id="company" title="Company"><option value="">Company: auto</option></select>
-  <select id="year" title="Year"><option value="">Year: auto</option></select>
+  <div class="pickers">
+    <select id="company" title="Company"><option value="">Company: auto</option></select>
+    <select id="year" title="Year"><option value="">Year: auto</option></select>
+    <input id="key" type="password" autocomplete="off" placeholder="API key" title="API key (X-API-Key), only if the server sets one">
+  </div>
   <div class="spacer"></div>
-  <input id="key" type="password" autocomplete="off" placeholder="API key (if set)" title="X-API-Key">
   <span id="health" class="muted">…</span>
 </header>
 
@@ -114,7 +134,10 @@
   </section>
 
   <section class="right">
-    <div class="tabs" id="tabs"><span class="muted" style="font-size:12px">Cited pages appear here</span></div>
+    <div class="tabbar">
+      <div class="tabs" id="tabs"><span class="muted" style="font-size:12px">Cited pages appear here</span></div>
+      <a id="newtab" target="_blank" rel="noopener" hidden>Open in new tab ↗</a>
+    </div>
     <div class="placeholder" id="placeholder">No page open yet.</div>
     <iframe id="viewer" title="Filing page" hidden></iframe>
   </section>
@@ -176,22 +199,28 @@ function setPages(list) {
   if (!pages.length) {
     $("tabs").innerHTML = '<span class="muted" style="font-size:12px">No cited pages</span>';
     $("viewer").hidden = true; $("placeholder").hidden = false; $("placeholder").textContent = "No page cited.";
+    $("newtab").hidden = true;
     return;
   }
   openPage(0);
 }
-function openPage(i) {
+const narrow = matchMedia("(max-width: 860px)");
+const pdfUrl = (p, k) => `/pdf/${encodeURIComponent(p.doc_name)}${k ? "?" + k : ""}#page=${p.page}`;
+function openPage(i, clicked = false) {
   current = i;
   const p = pages[i], k = keyParam();
+  // On narrow screens the in-page viewer is hidden, so a click opens the page in a new tab instead.
+  if (clicked && narrow.matches) window.open(pdfUrl(p, k), "_blank", "noopener");
   $("tabs").innerHTML = pages.map((x, j) =>
-    `<button type="button" data-i="${j}" class="${j === i ? "on" : ""}">${esc(x.doc_name)} · p.${x.page}</button>`).join("") +
-    `<a href="/pdf/${esc(p.doc_name)}${k ? "?" + k : ""}#page=${p.page}" target="_blank" rel="noopener">Open in new tab ↗</a>`;
+    `<button type="button" data-i="${j}" class="${j === i ? "on" : ""}">${esc(x.doc_name)} · p.${x.page}</button>`).join("");
+  $("tabs").querySelector("button.on").scrollIntoView({block: "nearest", inline: "nearest"});
+  $("newtab").href = pdfUrl(p, k); $("newtab").hidden = false;
   // A changed query string forces the PDF viewer to reload at the new page (a hash change alone often does not).
   $("viewer").src = `/pdf/${encodeURIComponent(p.doc_name)}?${k ? k + "&" : ""}p=${p.page}#page=${p.page}&view=FitH`;
   $("viewer").hidden = false; $("placeholder").hidden = true;
   document.querySelectorAll(".cite").forEach(el => el.classList.toggle("on", Number(el.dataset.p) === i));
 }
-$("tabs").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) openPage(Number(b.dataset.i)); };
+$("tabs").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) openPage(Number(b.dataset.i), true); };
 
 function show(a) {
   const uniq = [];
@@ -227,10 +256,10 @@ function show(a) {
       <span>${t.llm_calls ?? 0} model calls</span>
       <span>${(t.input_tokens ?? 0).toLocaleString()} / ${(t.output_tokens ?? 0).toLocaleString()} tokens</span>
       <span>$${(t.cost_usd || 0).toFixed(4)}</span>
-      <span title="Trace id">${esc(t.trace_id || "")}</span>
+      <span class="trace" title="Trace id">${esc(t.trace_id || "")}</span>
     </div>`;
   $("result").querySelector(".body").onclick = e => {
-    const el = e.target.closest(".cite"); if (el && Number(el.dataset.p) >= 0) openPage(Number(el.dataset.p));
+    const el = e.target.closest(".cite"); if (el && Number(el.dataset.p) >= 0) openPage(Number(el.dataset.p), true);
   };
   setPages(uniq);
 }
@@ -278,7 +307,8 @@ async function ask() {
 
 $("form").onsubmit = e => { e.preventDefault(); ask(); };
 $("question").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } };
-health(); loadCompanies(); $("question").focus();
+health(); loadCompanies();
+if (!narrow.matches) $("question").focus();  // no keyboard pop-up on phones
 </script>
 </body>
 </html>
