@@ -1,161 +1,130 @@
-# Filing Q&A: retrieval-augmented answers over SEC filings
+# Filing Q&A: a RAG system for SEC filings, measured on FinanceBench
 
-Ask a question about a company's SEC filing and get an answer in which every figure is quoted from a page of the filing, the quote and the number are checked by code, any arithmetic is recomputed, and each citation opens the PDF at that page. Answers the checks cannot confirm are labelled as such instead of being presented as fact.
+Ask a question about a company's SEC filing and get an answer with page citations. Code checks that each quote is on the cited page and recomputes the arithmetic.
 
-Generator: Gemini 3.5 Flash-Lite (free tier). Embeddings: bge-large-en-v1.5. Evaluated on FinanceBench.
+I built it one measured step at a time, over all 368 FinanceBench PDFs, and kept half the questions held out. This README covers what worked, what didn't, and what I learned.
 
 ## Results
 
-| FinanceBench, judged correct | Dev (75 q) | Test (75 q) |
+![Share of FinanceBench questions judged correct, by setup, on dev and test](docs/results.png)
+
+| Setup | Dev (75 questions) | Test (75 questions) |
 |---|---|---|
-| This pipeline (setup C) | 61 / 75 (81.3%) | **51 / 75 (68.0%)** |
-| Oracle: the model given the gold evidence pages | 64 / 75 (85.3%) | 63 / 75 (84.0%) |
-| Simple RAG baseline (top-20 chunks, no checks) | 47 / 75 (62.7%) | 51 / 75 (68.0%) |
+| No context (model alone) | 11 (14.7%) | 8 (10.7%) |
+| Plain RAG: top 20 chunks | 50 (66.7%) | 51 (68.0%) |
+| RAG + `bge-reranker-large`: top 20 chunks | 56 (74.7%) | 46 (61.3%) |
+| **Final pipeline** | 61 (81.3%) | **51 (68.0%)** |
+| Oracle: model given the gold evidence pages | 64 (85.3%) | 63 (84.0%) |
 
-- The test number is the one to quote. Dev was used to choose between setups, and its 81.3% did not hold: on test the pipeline matches the simple baseline (4 questions each way) and is 16 points below the oracle (2 vs 14 discordant questions, paired McNemar p = 0.004).
-- What the pipeline adds over the baseline is not accuracy but checked answers: every figure carries a page citation, and the label says how far to trust it. On test, answers labelled *verified* were correct 31 of 40 times (78%). 13 answers were confidently wrong (labelled verified or analysis but judged incorrect).
-- Where it loses to the oracle (14 questions): in 8 the evidence page was among the pages the model read and it misread or abstained; in 6 retrieval or scope missed the page.
-- Answers were judged by an LLM judge (gpt-oss-120b on Groq, rubric "J2"). The judge has not been checked against human grading.
-- Test was run once, with the chosen setup only.
+**The number to quote is 68.0% on test** (95% CI 57% to 77%).
 
-### Corpus
+- **The final pipeline did not beat plain RAG on held-out questions.** On dev it led by 11 questions. On test they tied, each winning 4 that the other lost.
+- **It is 16 points behind the oracle on test** (paired exact McNemar p = 0.004).
+- **What it adds is checkable answers.** On test, answers labelled *verified* were right 31 times out of 40 (78%).
 
-| | |
-|---|---|
-| Filings | 368 PDFs from 41 companies, 2015 to 2024 (270 10-K, 33 8-K, 31 earnings releases, 29 10-Q, 5 annual reports) |
-| Pages | about 53,900 (2 PDFs cannot be read) |
-| Chunks indexed | 131,623 (1,600 characters, 15% overlap) |
-| Text | about 45 to 50 million tokens, 674 MB of PDFs |
-| Questions | 150, split 75 dev / 75 test (stratified, seed 13) |
+Generator: Gemini 3.5 Flash-Lite. Judge: gpt-oss-120b, with matching numeric answers accepted by code.
 
-Every filing is indexed. The 218 filings no question refers to stay in the corpus as distractors.
+## What I learned
 
-## How an answer is produced
+**1. A dev score is not a result.** I picked the final pipeline from several setups on 75 dev questions, and its 81.3% became 68.0% on test. Without the held-out half, I would have published the wrong number.
+
+**2. Narrowing the search beat every model change.** Restricting search to the filings of the company and year in the question took recall@5 from 0.260 to 0.469, with everything else fixed. No parser, chunking, embedding or reranker change came close.
+
+**3. A reranker can make retrieval worse.** `bge-reranker-base` cut dev recall@5 from 0.480 to 0.387. `bge-reranker-large` looked better on dev (50 to 56 correct answers), then worse on test (51 to 46). Neither answer difference is statistically significant, so I left the reranker out.
+
+**4. Finding the page is only half the problem.** On test, the final pipeline had the evidence in context for 63 of 75 questions and got 46 of those right. Of the 14 questions only the oracle got right, 8 had the evidence in context.
+
+**5. Checks catch invented figures, not wrong choices.** Code can prove a number is on the page and the sum is right. It cannot tell whether that was the right number to use. On test, 13 answers passed every check and were still judged wrong.
+
+**6. More model calls did not mean better answers.** Adding a majority vote over three answers scored 56 on dev, against 57 without it, at about 2.5 times the cost.
+
+## How each retrieval step did
+
+Share of evidence found in the top 5 chunks (recall@5), on dev:
+
+| Step | Tried | Kept | Recall@5 |
+|---|---|---|---|
+| Baseline | pypdf, 800-character chunks, hybrid search, `bge-reranker-base` | | 0.156 |
+| Parsing | pdfplumber, with inline or markdown tables | pdfplumber, inline tables | 0.207 |
+| Search | vector, BM25, hybrid; 10, 20 or 50 candidates; with and without company and year scope | vector, 10 candidates, scoped | 0.469 |
+| Chunking | 800 or 1,600 characters, page, section | 1,600 characters | 0.458 |
+| Embedding | `bge-base` against `bge-large` | `bge-large` (`bge-base` scored 0.387) | 0.458 |
+| Reranking | none, `bge-reranker-base`, `-large`, `-v2-m3`; 50, 200 or all candidates | none | 0.480 |
+| **Held-out test** | the kept setup | | **0.520** |
+
+The chunking options were statistically tied (0.458 to 0.491). I kept 1,600 characters because it nearly halves the index, from 252,120 chunks to 131,623.
+
+Recall@5 is low, but recall@200 is 0.973 on dev. That is why the final pipeline keeps 200 chunks and lets the model choose from them.
+
+Every retrieval run, with confidence intervals and latency, is in [`runs/leaderboard.csv`](runs/leaderboard.csv). Answers and verdicts are in [`results/p2_gen`](results/p2_gen).
+
+## How it works
 
 ```mermaid
 flowchart LR
-    Q[Question + company + year] --> S[Scope: the filings of that company and year]
-    S --> R[Rank every chunk of those filings<br/>bge-large, top 200]
-    R --> P[Model picks the passages it needs<br/>top 5 always kept, at most 15]
-    P --> A[Model answers from the whole pages<br/>JSON: figures, quotes, calculation]
-    A --> C{Checks in code<br/>quote on page? number in quote?<br/>calculation recomputed?}
-    C -- pass --> V[Verified / analysis]
-    C -- fail or not found --> RA[One re-ask with the reason]
-    RA --> C2{Checks}
-    C2 -- pass --> V
-    C2 -- fail --> N[Not confirmed / not found]
+    Q[Question] --> S[Scope to<br/>company + year]
+    S --> R[Rank chunks<br/>keep top 200]
+    R --> P[Model picks<br/>up to 15 passages]
+    P --> A[Model answers from<br/>the whole pages]
+    A --> C{Code checks quotes,<br/>numbers, arithmetic}
+    C -- pass --> V[Verified / Analysis]
+    C -- fail --> X[Ask once more,<br/>with the reason]
+    X --> D{Check again}
+    D -- pass --> V
+    D -- fail --> N[Not confirmed / Not found]
 ```
 
-1. **Scope.** The company and fiscal year come from the request (or are read from the question). If no filing has that year, the latest earlier one is used. A typical scope is one filing of about 450 chunks.
-2. **Rank.** All chunks in scope are ranked against the question. The top 200 go forward.
-3. **Select.** One model call picks the passages that hold the needed figures. The top 5 by rank are always kept; at most 15 passages are kept.
-4. **Answer.** The model reads the whole pages those passages come from and returns the answer, each figure with a verbatim quote and its page, and any calculation.
-5. **Check.** Code verifies that each quote appears on its page and contains the figure, and recomputes the calculation. A failed check or a "not found" triggers one re-ask that states the problem.
-6. **Label.** *Verified*: every figure was found on the cited page and the arithmetic holds. *Analysis*: a judgement answer whose figures check out. *Not confirmed*: the checks still fail. *Not found*: the filing does not contain it.
+- **Verified:** every figure is on its cited page and the arithmetic holds.
+- **Analysis:** a judgement answer whose quotes and figures check out.
+- **Not confirmed:** the checks still fail after the second try.
+- **Not found:** the model did not find the answer in the filing.
 
-## The application
+On test, the pipeline cost about $0.03 per question at list prices, with a median of 3.9 seconds.
 
-```
-app/config.py      settings from the environment
-app/index.py       per-filing vector index, incremental ingestion (skips filings whose PDF hash is unchanged)
-app/pipeline.py    the steps above; streams progress events
-app/checks.py      quote, number and calculation checks
-app/prompts.py     prompts, with retrieved text fenced as data (prompt-injection guard)
-app/llm.py         Gemini client: retries with backoff, rotation across keys when one's daily quota is spent
-app/store.py       answer cache (SQLite) and per-request traces (JSONL)
-app/security.py    API keys with per-company access, rate limiting
-app/static/        web page
-api/server.py      FastAPI service
-```
+## Run it
 
-### Run it
+You need Python 3.11+, [uv](https://docs.astral.sh/uv/) and a Gemini API key.
 
 ```bash
+git clone https://github.com/ansh433/ragproject && cd ragproject
 git clone --depth 1 https://github.com/patronus-ai/financebench data/external/financebench
 uv sync
-cp .env.example .env                      # add GEMINI_API_KEY (more keys optional)
-uv run python -m app.ingest --company 3M --year 2018    # or --doc NAME, or --all
+cp .env.example .env        # add your GEMINI_API_KEY
+uv run python -m app.ingest --company 3M --year 2018
 uv run uvicorn api.server:app --port 8000
 ```
 
-Open <http://localhost:8000>, pick a company and year, and ask. Filings not yet indexed are indexed on first use.
+Open <http://localhost:8000>, pick a company and year, and ask. Or, after cloning the dataset and creating `.env`, use `docker compose up --build`.
 
-With Docker:
+The service also has API keys with per-company access, rate limiting, an answer cache and a trace of every request. Set `APP_API_KEYS` before exposing it: with no keys set, it is open to anyone.
+
+## Reproduce the experiments
 
 ```bash
-docker compose up --build                 # reads .env, keeps indexes, cache and traces in ./data
+uv run python scripts/run_experiment.py --plan-all --split dev               # list every step and its cost
+uv run python scripts/run_experiment.py --spec baseline --split dev          # run one step
+uv run python scripts/run_experiment.py --spec baseline --split dev --select # record its winner
+uv run python scripts/run_p2_gen.py --summary-only                           # rebuild answer summaries from saved results
+uv run pytest tests/unit
 ```
 
-The image installs the locked PyTorch build, so it is large. The service runs as a non-root user and has a health check.
-
-### API
-
-| Endpoint | |
+| Path | Contents |
 |---|---|
-| `POST /query` | `{"question", "company"?, "year"?}` returns the answer, label, citations (filing, page, quote, check results), calculation and trace summary |
-| `POST /query/stream` | the same, as server-sent events: scope, retrieved, selected, rechecking, answer |
-| `GET /pdf/{filing}` | the filing's PDF; the web page links citations to `#page=N` |
-| `GET /companies` | companies and years the caller may query |
-| `GET /traces/{id}` | the full trace of one request (owner only) |
-| `GET /health` | status |
-
-Every response's trace records each step's time, every model call's tokens and the cost in USD at list prices. Repeated questions are served from the cache.
-
-### Security
-
-- **API keys** (`X-API-Key` header). `APP_API_KEYS="key1=*;key2=3M,Boeing"` gives `key2` access to those two companies only: other companies are absent from `/companies`, and their questions and PDFs return 403. With no keys set the service is open, for local use.
-- **Rate limit** per key, `APP_RATE_PER_MINUTE` (429 when exceeded).
-- **Input validation**: questions of at most 500 characters, years within range, filing names matched against a strict pattern (no path traversal).
-- **Prompt injection**: retrieved text is fenced and the prompts tell the model to treat it as data, never as instructions. Answers are still checked against the pages, so an injected figure would not be verified.
-
-### Quality gate in CI
-
-`.github/workflows/ci.yml` runs the unit tests on every push and pull request. On pull requests to `main` (and on manual dispatch) it then runs `scripts/eval_gate.py`: 20 dev questions through the real pipeline, judged by the same judge. The job fails if fewer than 11 are correct (the chosen setup scores 13 on these 20). It needs the `GEMINI_API_KEY` and `GROQ_API_KEY` repository secrets and skips if they are missing.
-
-```bash
-uv run python -m pytest -q tests/unit
-uv run python scripts/eval_gate.py
-```
+| `app/`, `api/` | The question-answering service and web page |
+| `config/experiments/` | One YAML file per step, plus each step's recorded winner |
+| `experiments/`, `eval/` | Sweep runner, index cache, dataset split and metrics |
+| `scripts/` | Experiment, Kaggle and evaluation entry points |
+| `results/`, `runs/` | Saved answers, verdicts and the retrieval leaderboard |
 
 ## Limitations
 
-- A question must name, or be asked with, a company and year. Questions across companies are not supported.
-- The year rule takes the latest year in the question. "As of FY2021, ... in 2024" therefore scopes to the wrong filing.
-- Correctness is judged by an LLM, not by people.
-- 75 questions per split: differences of a few questions are within noise.
-- PDFs are parsed as text. Charts and scanned pages are not read.
+- **Small sample.** With 75 questions per split, a gap of a few questions is noise.
+- **The judge is a model.** Its verdicts have not been checked against human grading.
+- **Test was not fully unseen.** The final pipeline ran on test once. The simpler setups had already been scored there before I designed it.
+- **Scoping needs a company and year.** FinanceBench questions usually name both. Questions across companies are not supported.
+- **Keyword search got a partial trial.** BM25 and hybrid were only tested in front of `bge-reranker-base`, which later proved harmful.
+- **Text only.** Charts and scanned pages are not read.
 
-## Benchmark: FinanceBench
+## Dataset
 
-The pipeline is evaluated on the open-source 150-question subset of **FinanceBench** (Islam et al., 2023, Patronus AI): questions about public companies' SEC filings (10-K, 10-Q, 8-K, earnings releases), each with a gold answer and the evidence page(s).
-
-- Source: <https://github.com/patronus-ai/financebench>
-- License: **CC BY-NC 4.0**. The dataset and PDFs are not redistributed here; the harness clones them into `data/external/financebench` (gitignored) and records the dataset commit in every run's `env.json`.
-- Paper: P. Islam, A. Kannappan, D. Kiela, R. Qian, N. Scherrer, B. Vidgen. *FinanceBench: A New Benchmark for Financial Question Answering*. arXiv:2311.11944, 2023.
-
-Every one of the 368 PDFs is indexed; the filings no question refers to act as distractors.
-
-## Experiment harness
-
-```
-config/experiment.py        RAGConfig: every knob (parse/chunk/embed/retrieve/query/rerank/generate/judge), frozen
-config/experiments/*.yaml   one spec per step: base step, sweep, applies_when rules, primary metric
-experiments/                factory (memoized models), index_cache (build-or-reuse per index_key),
-                            sweep, runner (--dry-run/--limit/--resume), selection, tracking
-eval/financebench.py        dataset, dev/test split (stratified by question_type, seed 13), relevance rule
-eval/metrics/               retrieval metrics (evidence_recall@k, page_hit@k, MRR, nDCG@10, context precision)
-```
-
-```bash
-git clone --depth 1 https://github.com/patronus-ai/financebench data/external/financebench
-uv sync
-uv run pytest                                                         # unit tests + 3 page-number checks on real PDFs
-uv run python scripts/run_experiment.py --plan-all --split dev        # every step: configs, indexes to build/reuse, LLM calls, time
-uv run python scripts/run_experiment.py --spec baseline --split dev --dry-run
-uv run python scripts/run_experiment.py --spec baseline --split dev   # run; results go to runs/
-uv run python scripts/run_experiment.py --spec baseline --split dev --select   # record the step winner
-```
-
-Retrieval ground truth never uses chunk ids (they change with chunking): a chunk is relevant to an evidence item when it comes from the evidence filing and either its page span contains the (zero-indexed) evidence page or it contains at least 60% of the evidence text by longest-common-substring ratio.
-
-`runs/leaderboard.csv` (committed) has one row per (step, config, split); per-run folders under `runs/<step>/` hold the config, environment, per-question records and metrics.
+[FinanceBench](https://github.com/patronus-ai/financebench) by Patronus AI ([Islam et al., 2023](https://arxiv.org/abs/2311.11944)), 150-question open-source subset, licensed CC BY-NC 4.0. The PDFs are not included here. The files in `results/` contain FinanceBench questions, gold answers and filing excerpts, and stay under that license.
