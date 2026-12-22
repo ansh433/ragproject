@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filing Q&amp;A</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5f6b7a; --line:#dde2e8; --bg:#f3f5f8; --card:#fff; --accent:#2457d6; --accent-bg:#e8eefc;
+          --ok:#1f7a4d; --ok-bg:#e6f4ec; --warn:#9a5b00; --warn-bg:#fdf1dc; --none-bg:#eef0f3; --err:#a12a2a; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { font: 14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color: var(--ink); background: var(--bg);
+         display: grid; grid-template-rows: auto 1fr; }
+  select, input, textarea, button { font: inherit; color: var(--ink); }
+  select, input, textarea { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 7px; padding: 7px 16px; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .muted { color: var(--muted); }
+
+  /* top bar */
+  header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; white-space: nowrap; }
+  header select { max-width: 200px; }
+  header .spacer { flex: 1; }
+  header input { width: 150px; }
+  header .pickers { display: contents; }
+  header #key { order: 1; } header #health { order: 2; }  /* key sits beside the status on wide screens */
+  #health { font-size: 12px; white-space: nowrap; }
+  #health::before { content: "●"; margin-right: 5px; color: var(--muted); }
+  #health.up::before { color: var(--ok); } #health.down::before { color: var(--err); }
+
+  /* two panes */
+  .panes { display: grid; grid-template-columns: minmax(380px, 44%) 1fr; min-height: 0; }
+  .left { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; padding: 12px; min-height: 0; border-right: 1px solid var(--line); }
+  .right { display: grid; grid-template-rows: auto 1fr; min-height: 0; background: #e9ecf1; }
+
+  /* ask */
+  form { display: flex; gap: 8px; align-items: stretch; }
+  form textarea { flex: 1; height: 58px; resize: none; }
+  form button { min-width: 74px; }
+
+  /* pipeline */
+  .pipe { display: flex; gap: 4px; flex-wrap: wrap; font-size: 12px; min-height: 22px; align-items: center; }
+  .pipe span { padding: 2px 9px; border-radius: 999px; background: var(--none-bg); color: var(--muted); }
+  .pipe span.done { background: var(--ok-bg); color: var(--ok); }
+  .pipe span.active { background: var(--accent-bg); color: var(--accent); animation: pulse 1s infinite alternate; }
+  .pipe span.warn { background: var(--warn-bg); color: var(--warn); }
+  .pipe .detail { background: none; padding: 2px 4px; }
+  @keyframes pulse { to { opacity: .55; } }
+
+  /* result */
+  .result { background: var(--card); border: 1px solid var(--line); border-radius: 10px; min-height: 0;
+            display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+  .result .head { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  .result .body { overflow: auto; padding: 4px 14px; }
+  .result .foot { border-top: 1px solid var(--line); padding: 6px 14px; font-size: 12px; color: var(--muted);
+                  display: flex; gap: 14px; white-space: nowrap; overflow: hidden; }
+  .result .foot .trace { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .verified { color: var(--ok); background: var(--ok-bg); } .analysis { color: var(--accent); background: var(--accent-bg); }
+  .not_confirmed { color: var(--warn); background: var(--warn-bg); } .not_found { color: var(--muted); background: var(--none-bg); }
+  .answer { font-size: 16px; margin: 8px 0 4px; max-height: min(calc(1.45em * 6), 24vh); overflow: auto; overflow-wrap: anywhere; }
+  .note { color: var(--muted); font-size: 12px; margin: 2px 0; }
+  .cite { padding: 8px 8px; margin: 0 -8px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+  .cite:hover { background: #f7f9fc; } .cite.on { background: var(--accent-bg); }
+  .cite .where { font-weight: 600; color: var(--accent); }
+  .cite q { display: block; font-size: 13px; margin-top: 3px; quotes: "“" "”"; overflow-wrap: anywhere; }
+  .chk { font-size: 11px; margin-left: 6px; white-space: nowrap; } .yes { color: var(--ok); } .no { color: var(--warn); }
+  .empty { padding: 18px 14px; color: var(--muted); overflow: auto; }
+  .result > .empty, .result > .error { grid-row: 1 / -1; min-height: 0; }
+  .empty b { color: var(--ink); }
+  .ex { display: block; text-align: left; width: 100%; background: none; color: var(--accent); font-weight: 400;
+        padding: 5px 0; border-radius: 0; border-bottom: 1px dashed var(--line); }
+  .error { color: var(--err); padding: 14px; }
+
+  /* viewer */
+  .tabbar { display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--card); border-bottom: 1px solid var(--line); min-height: 38px; min-width: 0; }
+  .tabs { display: flex; gap: 4px; padding: 6px 0; overflow-x: auto; flex: 1; min-width: 0; align-items: center; scrollbar-width: thin; }
+  .tabs button { background: var(--none-bg); color: var(--ink); font-weight: 500; font-size: 12px; padding: 4px 10px; white-space: nowrap; }
+  .tabs button.on { background: var(--accent); color: #fff; }
+  .tabbar a { flex: none; font-size: 12px; color: var(--accent); white-space: nowrap; text-decoration: none; padding: 0 4px; }
+  iframe { width: 100%; height: 100%; border: 0; background: #e9ecf1; }
+  .placeholder { display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; }
+
+  /* narrow screens: one column, still one screen. Phone browsers cannot show a PDF inside the page,
+     so the viewer becomes a strip of cited pages that open the filing in a new tab. */
+  @media (max-width: 860px) {
+    .panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .left { border-right: 0; padding: 10px; }
+    .right { grid-template-rows: auto; border-top: 1px solid var(--line); }
+    .right .placeholder, .right iframe { display: none !important; }
+    .tabbar { border-bottom: 0; }
+  }
+  @media (max-width: 600px) {
+    header { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 8px 10px; }
+    header .spacer { display: none; }
+    header .pickers { display: grid; grid-template-columns: 1.4fr 1fr .9fr; gap: 6px; grid-column: 1 / -1; grid-row: 2; }
+    header select, header input { width: 100%; max-width: none; min-width: 0; }
+    #health { justify-self: end; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+    form textarea { height: 48px; }
+    .answer { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Filing Q&amp;A</h1>
+  <div class="pickers">
+    <select id="company" title="Company"><option value="">Company: auto</option></select>
+    <select id="year" title="Year"><option value="">Year: auto</option></select>
+    <input id="key" type="password" autocomplete="off" placeholder="API key" title="API key (X-API-Key), only if the server sets one">
+  </div>
+  <div class="spacer"></div>
+  <span id="health" class="muted">…</span>
+</header>
+
+<div class="panes">
+  <section class="left">
+    <form id="form">
+      <textarea id="question" required maxlength="500"
+        placeholder="Ask about a filing… (Enter to ask, Shift+Enter for a new line)"></textarea>
+      <button id="ask" type="submit">Ask</button>
+    </form>
+    <div class="pipe" id="pipe"></div>
+    <div class="result" id="result">
+      <div class="empty">
+        <p><b>Ask a question about a company's SEC filing.</b> Every figure in the answer is quoted from its page and checked
+          by code; click a citation to open that page on the right.</p>
+        <p>Try:</p>
+        <div id="examples"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="tabbar">
+      <div class="tabs" id="tabs"><span class="muted" style="font-size:12px">Cited pages appear here</span></div>
+      <a id="newtab" target="_blank" rel="noopener" hidden>Open in new tab ↗</a>
+    </div>
+    <div class="placeholder" id="placeholder">No page open yet.</div>
+    <iframe id="viewer" title="Filing page" hidden></iframe>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LABEL = {verified: "Verified", analysis: "Analysis", not_confirmed: "Not confirmed", not_found: "Not found"};
+const STAGES = [["scope", "Scope"], ["indexing", "Index"], ["retrieved", "Search"], ["selected", "Select"], ["answer", "Answer & check"]];
+const EXAMPLES = [
+  "What is 3M's FY2018 capital expenditure in USD millions?",
+  "How does Boeing's effective tax rate in FY2022 compare to FY2021?",
+  "Did AMD report customer concentration in FY22?",
+];
+let companies = [], pages = [], current = -1;
+
+$("key").value = localStorage.getItem("apiKey") || "";
+const headers = () => ({"X-API-Key": $("key").value});
+const keyParam = () => $("key").value ? `key=${encodeURIComponent($("key").value)}` : "";
+
+$("examples").innerHTML = EXAMPLES.map(q => `<button class="ex" type="button">${esc(q)}</button>`).join("");
+$("examples").onclick = e => { if (e.target.matches(".ex")) { $("question").value = e.target.textContent; ask(); } };
+
+async function health() {
+  try {
+    const h = await (await fetch("/health")).json();
+    $("health").textContent = `${h.model} · ${h.llm_keys} key${h.llm_keys === 1 ? "" : "s"}`;
+    $("health").className = h.llm_keys ? "up" : "down";
+    if (!h.llm_keys) $("health").title = "No GEMINI_API_KEY configured";
+  } catch { $("health").textContent = "server down"; $("health").className = "down"; }
+}
+
+async function loadCompanies() {
+  const r = await fetch("/companies", {headers: headers()});
+  if (!r.ok) return;
+  companies = await r.json();
+  $("company").innerHTML = '<option value="">Company: auto</option>' +
+    companies.map(c => `<option>${esc(c.company)}</option>`).join("");
+  $("company").onchange();
+}
+$("company").onchange = () => {
+  const c = companies.find(x => x.company === $("company").value);
+  $("year").innerHTML = '<option value="">Year: auto</option>' + (c ? c.years.map(y => `<option>${y}</option>`).join("") : "");
+};
+$("key").onchange = () => { localStorage.setItem("apiKey", $("key").value); loadCompanies(); };
+
+function pipe(state, extra = {}) {
+  $("pipe").innerHTML = STAGES.map(([id, name]) => {
+    const cls = state[id] || "";
+    if (id === "indexing" && !cls) return "";  // only shown when a filing is indexed for the first time
+    return `<span class="${cls}">${cls === "done" ? "✓ " : ""}${name}</span>`;
+  }).join("") + (extra.detail ? `<span class="detail muted">${esc(extra.detail)}</span>` : "");
+}
+
+/* viewer */
+function setPages(list) {
+  pages = list; current = -1;
+  if (!pages.length) {
+    $("tabs").innerHTML = '<span class="muted" style="font-size:12px">No cited pages</span>';
+    $("viewer").hidden = true; $("placeholder").hidden = false; $("placeholder").textContent = "No page cited.";
+    $("newtab").hidden = true;
+    return;
+  }
+  openPage(0);
+}
+const narrow = matchMedia("(max-width: 860px)");
+const pdfUrl = (p, k) => `/pdf/${encodeURIComponent(p.doc_name)}${k ? "?" + k : ""}#page=${p.page}`;
+function openPage(i, clicked = false) {
+  current = i;
+  const p = pages[i], k = keyParam();
+  // On narrow screens the in-page viewer is hidden, so a click opens the page in a new tab instead.
+  if (clicked && narrow.matches) window.open(pdfUrl(p, k), "_blank", "noopener");
+  $("tabs").innerHTML = pages.map((x, j) =>
+    `<button type="button" data-i="${j}" class="${j === i ? "on" : ""}">${esc(x.doc_name)} · p.${x.page}</button>`).join("");
+  $("tabs").querySelector("button.on").scrollIntoView({block: "nearest", inline: "nearest"});
+  $("newtab").href = pdfUrl(p, k); $("newtab").hidden = false;
+  // A changed query string forces the PDF viewer to reload at the new page (a hash change alone often does not).
+  $("viewer").src = `/pdf/${encodeURIComponent(p.doc_name)}?${k ? k + "&" : ""}p=${p.page}#page=${p.page}&view=FitH`;
+  $("viewer").hidden = false; $("placeholder").hidden = true;
+  document.querySelectorAll(".cite").forEach(el => el.classList.toggle("on", Number(el.dataset.p) === i));
+}
+$("tabs").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) openPage(Number(b.dataset.i), true); };
+
+function show(a) {
+  const uniq = [];
+  const pageOf = c => {
+    if (!c.doc_name) return -1;
+    let i = uniq.findIndex(p => p.doc_name === c.doc_name && p.page === c.page);
+    if (i < 0) { uniq.push({doc_name: c.doc_name, page: c.page}); i = uniq.length - 1; }
+    return i;
+  };
+  const cites = a.citations.map(c => {
+    const i = pageOf(c);
+    return `<div class="cite" data-p="${i}">
+      <span class="where">${c.doc_name ? `${esc(c.doc_name)}, p.${c.page}` : esc(c.source)}</span>
+      ${c.value ? ` · <b>${esc(c.value)}</b> ${esc(c.unit || "")}` : ""}
+      <span class="chk ${c.quote_found ? "yes" : "no"}">${c.quote_found ? "✓ quote on page" : "✗ quote not found"}</span>
+      ${c.value ? `<span class="chk ${c.number_in_quote ? "yes" : "no"}">${c.number_in_quote ? "✓ number in quote" : "✗ number not in quote"}</span>` : ""}
+      <q>${esc(c.quote)}</q></div>`;
+  }).join("");
+  const calc = a.calculation ? `<p class="note">Calculation: ${esc(a.calculation.formula)} = ${esc(a.calculation.result)}
+    (${a.calculation.status === "recomputed" ? "recomputed by code" : esc(a.calculation.status)})</p>` : "";
+  const t = a.trace || {};
+  $("result").innerHTML = `
+    <div class="head">
+      <span class="badge ${a.label}">${LABEL[a.label] || a.label}</span>
+      <span class="note" style="margin-left:6px">${esc(a.label_text)}${a.cached ? " · from cache" : ""}</span>
+      <div class="answer">${esc(a.answer)}</div>
+      ${calc}
+      <p class="note">Searched: ${a.filings.map(esc).join(", ")}</p>
+    </div>
+    <div class="body">${cites || '<p class="note" style="padding:10px 0">No figures cited.</p>'}</div>
+    <div class="foot">
+      <span>${(t.total_seconds || 0).toFixed(1)} s</span>
+      <span>${t.llm_calls ?? 0} model calls</span>
+      <span>${(t.input_tokens ?? 0).toLocaleString()} / ${(t.output_tokens ?? 0).toLocaleString()} tokens</span>
+      <span>$${(t.cost_usd || 0).toFixed(4)}</span>
+      <span class="trace" title="Trace id">${esc(t.trace_id || "")}</span>
+    </div>`;
+  $("result").querySelector(".body").onclick = e => {
+    const el = e.target.closest(".cite"); if (el && Number(el.dataset.p) >= 0) openPage(Number(el.dataset.p), true);
+  };
+  setPages(uniq);
+}
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (question.length < 3) return;
+  $("ask").disabled = true;
+  const state = {scope: "active"};
+  pipe(state);
+  $("result").innerHTML = '<div class="empty">Working…</div>';
+  const advance = (done, next) => { state[done] = "done"; if (next) state[next] = "active"; };
+  const body = {question, company: $("company").value || null, year: $("year").value ? Number($("year").value) : null};
+  try {
+    const r = await fetch("/query/stream", {method: "POST", headers: {"Content-Type": "application/json", ...headers()},
+                                            body: JSON.stringify(body)});
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(typeof d.detail === "string" ? d.detail : `HTTP ${r.status}`); }
+    const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const ev = JSON.parse(buf.slice(0, i).replace(/^data: /, "")); buf = buf.slice(i + 2);
+        if (ev.type === "scope") { advance("scope", "retrieved");
+          pipe(state, {detail: `${ev.scope.company}${ev.scope.year ? " " + ev.scope.year : ""} · ${ev.filings.length} filing${ev.filings.length > 1 ? "s" : ""}`}); }
+        else if (ev.type === "indexing") { state.indexing = "active"; pipe(state, {detail: `indexing ${ev.filings.join(", ")} (first time only)`}); }
+        else if (ev.type === "retrieved") { if (state.indexing) state.indexing = "done"; advance("retrieved", "selected"); pipe(state, {detail: `${ev.chunks} passages ranked`}); }
+        else if (ev.type === "selected") { advance("selected", "answer"); pipe(state, {detail: `${ev.passages} passages on ${ev.pages} pages`}); }
+        else if (ev.type === "rechecking") { state.answer = "warn active"; pipe(state, {detail: `check failed (${ev.reason}); asking again`}); }
+        else if (ev.type === "answer") {
+          for (const [id] of STAGES) if (state[id] || id !== "indexing") state[id] = "done";
+          if (ev.cached) for (const id of ["retrieved", "selected"]) state[id] = "done";
+          pipe(state); show(ev);
+        }
+        else if (ev.type === "error") throw new Error(ev.detail);
+      }
+    }
+  } catch (err) {
+    for (const id in state) if (state[id].includes("active")) state[id] = "warn";
+    pipe(state);
+    $("result").innerHTML = `<p class="error">${esc(err.message)}</p>`;
+  } finally { $("ask").disabled = false; }
+}
+
+$("form").onsubmit = e => { e.preventDefault(); ask(); };
+$("question").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } };
+health(); loadCompanies();
+if (!narrow.matches) $("question").focus();  // no keyboard pop-up on phones
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+{
+  "step": "P1-RERANK",
+  "config_hash": "de5630a2ea21",
+  "leaderboard_row": {
+    "step": "P1-RERANK",
+    "split": "dev",
+    "config_hash": "de5630a2ea21",
+    "index_key": "0489f23cc9a9",
+    "run_id": "20261208T163429Z_de5630a2",
+    "finished_at": "2026-12-08T16:35:42",
+    "label": "retrieve.candidates_k=50, rerank.model=None",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.4800",
+    "primary_ci_low": "0.3733",
+    "primary_ci_high": "0.5867",
+    "chunks": "131623",
+    "context_precision@final": "0.1360",
+    "evidence_recall@1": "0.2067",
+    "evidence_recall@10": "0.5733",
+    "evidence_recall@100": "0.8533",
+    "evidence_recall@20": "0.6800",
+    "evidence_recall@200": "0.8533",
+    "evidence_recall@3": "0.3867",
+    "evidence_recall@5": "0.4800",
+    "evidence_recall@50": "0.8533",
+    "evidence_recall@final": "0.4800",
+    "evidence_recall@net": "0.8533",
+    "latency_p50_ms": "135.5520",
+    "latency_p95_ms": "162.0794",
+    "mrr": "0.3499",
+    "ndcg@10": "0.3756",
+    "page_hit@1": "0.2267",
+    "page_hit@10": "0.6000",
+    "page_hit@100": "0.8533",
+    "page_hit@20": "0.7067",
+    "page_hit@200": "0.8533",
+    "page_hit@3": "0.4267",
+    "page_hit@5": "0.5200",
+    "page_hit@50": "0.8533"
+  },
+  "runner_up": {
+    "step": "P1-RERANK",
+    "split": "dev",
+    "config_hash": "96bcc7690e69",
+    "index_key": "0489f23cc9a9",
+    "run_id": "20261208T165439Z_96bcc769",
+    "finished_at": "2026-12-08T17:04:04",
+    "label": "retrieve.candidates_k=200, rerank.model=BAAI/bge-reranker-large",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.5133",
+    "primary_ci_low": "0.4000",
+    "primary_ci_high": "0.6133",
+    "chunks": "131623",
+    "context_precision@final": "0.1653",
+    "evidence_recall@1": "0.2467",
+    "evidence_recall@10": "0.6978",
+    "evidence_recall@100": "0.9667",
+    "evidence_recall@20": "0.8111",
+    "evidence_recall@200": "0.9733",
+    "evidence_recall@3": "0.4200",
+    "evidence_recall@5": "0.5133",
+    "evidence_recall@50": "0.9044",
+    "evidence_recall@final": "0.5133",
+    "evidence_recall@net": "0.9733",
+    "latency_p50_ms": "4247.3878",
+    "latency_p95_ms": "4632.1485",
+    "mrr": "0.4093",
+    "ndcg@10": "0.4571",
+    "page_hit@1": "0.2667",
+    "page_hit@10": "0.7333",
+    "page_hit@100": "0.9733",
+    "page_hit@20": "0.8267",
+    "page_hit@200": "0.9733",
+    "page_hit@3": "0.4667",
+    "page_hit@5": "0.5467",
+    "page_hit@50": "0.9200"
+  },
+  "tied_with_leader": [
+    "96bcc7690e69",
+    "34ec82068c56",
+    "1d19c673498d",
+    "678957cd3aa5",
+    "459eecbecc21",
+    "bd3bdfaf4d76",
+    "de5630a2ea21",
+    "1b775505dd62",
+    "2fef2f1e3dc1"
+  ],
+  "rejected_by_guard": [
+    "a5c8ba131e22",
+    "1b69faaea68a",
+    "af68cb44d170"
+  ],
+  "edge_warnings": [
+    "retrieve.candidates_k=50 is the min of [50, 200, 3000]: add one value beyond it and rerun once"
+  ],
+  "config": {
+    "parse": {
+      "parser": "pdfplumber",
+      "tables": "inline"
+    },
+    "chunk": {
+      "strategy": "recursive",
+      "size": 1600,
+      "overlap_ratio": 0.15,
+      "prefix": "title"
+    },
+    "embed": {
+      "model": "BAAI/bge-large-en-v1.5",
+      "query_instruction": true,
+      "batch_size": 64,
+      "normalize": true
+    },
+    "retrieve": {
+      "mode": "vector",
+      "candidates_k": 50,
+      "rrf_k": 60
+    },
+    "query": {
+      "scope": "company_year"
+    },
+    "rerank": {
+      "model": null,
+      "top_n": 5,
+      "batch_size": 32
+    },
+    "generate": {
+      "enabled": false,
+      "prompt_version": "V1",
+      "context_chunks": 5,
+      "model": "gemini-2.5-flash",
+      "temperature": 0.0,
+      "confidence_threshold": 0.65
+    },
+    "judge": {
+      "model": "gemini-2.5-pro",
+      "prompt_version": "J1",
+      "temperature": 0.0
+    }
+  }
+}

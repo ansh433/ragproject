@@ -1,0 +1,44 @@
+name: CI
+
+# Unit tests on every push and pull request (offline: fake model, fake index).
+# The eval gate runs the real answer pipeline on 20 fixed dev questions and fails
+# the build if fewer than 11 are judged correct. It costs about 60 model calls, so
+# it runs on pull requests to main and on demand, and only when the keys are set.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Unit tests
+        run: uv run --frozen python -m pytest -q tests/unit
+
+  eval-gate:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_API_KEY_2: ${{ secrets.GROQ_API_KEY_2 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Eval gate (20 dev questions, threshold 11)
+        run: uv run --frozen python scripts/eval_gate.py
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-gate-report
+          path: eval_gate_report.json
+          if-no-files-found: ignore

@@ -29,3 +29,8 @@ data/judge_cache/
 # Kaggle driver downloads
 runs/kaggle_logs/
 runs/index_meta/
+
+# app runtime data
+data/cache/
+data/traces/
+eval_gate_report.json

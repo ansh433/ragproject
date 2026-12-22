@@ -1,0 +1,85 @@
+{
+  "step": "BASELINE",
+  "config_hash": "c329fb582fac",
+  "leaderboard_row": {
+    "step": "BASELINE",
+    "split": "dev",
+    "config_hash": "c329fb582fac",
+    "index_key": "407a7aca02de",
+    "run_id": "20261206T115818Z_c329fb58",
+    "finished_at": "2026-12-06T12:01:41",
+    "label": "base",
+    "n": "75",
+    "primary_metric": "evidence_recall@5",
+    "primary_value": "0.1556",
+    "primary_ci_low": "0.0822",
+    "primary_ci_high": "0.2356",
+    "chunks": "260070",
+    "context_precision@final": "0.0453",
+    "evidence_recall@1": "0.0400",
+    "evidence_recall@10": "0.2089",
+    "evidence_recall@20": "0.2089",
+    "evidence_recall@3": "0.1067",
+    "evidence_recall@5": "0.1556",
+    "evidence_recall@final": "0.1556",
+    "latency_p50_ms": "2797.7881",
+    "latency_p95_ms": "3835.3886",
+    "mrr": "0.1022",
+    "ndcg@10": "0.1209",
+    "page_hit@1": "0.0400",
+    "page_hit@10": "0.2400",
+    "page_hit@20": "0.2400",
+    "page_hit@3": "0.1333",
+    "page_hit@5": "0.1867"
+  },
+  "runner_up": null,
+  "tied_with_leader": [
+    "c329fb582fac"
+  ],
+  "rejected_by_guard": [],
+  "edge_warnings": [],
+  "config": {
+    "parse": {
+      "parser": "pypdf",
+      "tables": "inline"
+    },
+    "chunk": {
+      "strategy": "recursive",
+      "size": 800,
+      "overlap_ratio": 0.15,
+      "prefix": "title"
+    },
+    "embed": {
+      "model": "BAAI/bge-large-en-v1.5",
+      "query_instruction": true,
+      "batch_size": 64,
+      "normalize": true
+    },
+    "retrieve": {
+      "mode": "hybrid",
+      "candidates_k": 10,
+      "rrf_k": 60
+    },
+    "query": {
+      "scope": "all"
+    },
+    "rerank": {
+      "model": "BAAI/bge-reranker-base",
+      "top_n": 5,
+      "batch_size": 16
+    },
+    "generate": {
+      "enabled": false,
+      "prompt_version": "V1",
+      "context_chunks": 5,
+      "model": "gemini-2.5-flash",
+      "temperature": 0.0,
+      "confidence_threshold": 0.65
+    },
+    "judge": {
+      "model": "gemini-2.5-pro",
+      "prompt_version": "J1",
+      "temperature": 0.0
+    }
+  }
+}

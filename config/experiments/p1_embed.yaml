@@ -1,8 +1,14 @@
 step: P1-EMBED
-description: Embedding model (the inherited winner uses bge-large) with the bge query instruction on.
+description: >-
+  bge-base vs the inherited bge-large (the P1-CHUNK winner's row is the
+  reference), query instruction on. bge-small is left out for now; a fresh
+  bge-large run may be added later.
 base: P1-CHUNK
 stage: retrieval
 primary_metric: evidence_recall@5
+# base must not lose more than 3 points of recall@5 against bge-large;
+# if it does, the step keeps the previous winner (bge-large)
+guard: {metric: evidence_recall@5, max_drop: 0.03}
 sweep:
-  embed.model: [BAAI/bge-small-en-v1.5, BAAI/bge-base-en-v1.5]
+  embed.model: [BAAI/bge-base-en-v1.5]
   embed.query_instruction: [true]
